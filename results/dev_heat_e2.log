@@ -1,0 +1,13 @@
+stationary 1 155s
+abrupt 0 157s
+volatile 0 159s
+stationary 0 164s
+abrupt 1 169s
+gradual 1 174s
+gradual 0 177s
+stationary 2 306s
+volatile 1 312s
+abrupt 2 317s
+gradual 2 324s
+volatile 2 334s
+done 335s

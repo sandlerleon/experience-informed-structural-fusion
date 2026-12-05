@@ -1,0 +1,10 @@
+results/cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.synctex.gz

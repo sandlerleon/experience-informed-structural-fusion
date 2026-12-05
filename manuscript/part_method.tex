@@ -1,0 +1,68 @@
+\section{Experience-Informed Structural Fusion Processing}\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_arch.pdf}
+\caption{EI-SFP. The observation is fused in one pass into a representation $z_t$ and a fast answer $\hat y_t$. Two perception channels test whether each value is typical and whether the values are arranged as usual. The episodic memory of verified outcomes supplies a correction, the reliability $R_t$ of experience and its dispersion; surprises found at verification update the estimated rate of change $\hat\lambda_t$. The controller compares the expected cost of acting, re-acquiring the observation, verifying with the simulator and escalating to ground truth. Only escalation adds to the memory.}\label{fig:arch}
+\end{figure}
+
+\subsection{Setting}\label{sec:setting}
+A stream of decision episodes $t=1,\dots,T$ arrives. In each episode the system observes $x_t=(s_t,c_t)$, the readings $s_t\in\mathbb R^{n}$ of $n$ sensors and global descriptors $c_t$ (boundary conditions, material and source parameters), and must report a vector of quantities of interest $y_t\in\mathbb R^{m}$. Four actions are available. \emph{Act}: report the fast answer, at cost $c_{\mathrm{act}}$ (the floating-point operations of the surrogate ensemble relative to one simulator run, $\approx 2\times10^{-3}$ here). \emph{Explore}: re-acquire the observation before deciding, at cost $c_{\mathrm{exp}}=0.05$. \emph{Verify}: run the numerical simulator with the nominal physical parameters, at unit cost. \emph{Escalate}: obtain the true outcome (a measurement, an inspection, a calibrated experiment), at cost $c_{\mathrm{esc}}$ (20 in the main runs; 5 and 100 in a sensitivity study). The physical system has hidden parameters $\theta_t$ that are not part of $x_t$ and may change. The simulator uses their nominal values; only escalation sees the actual system. Performance at an error price $\kappa$ (cost units per unit of mean absolute error) is
+\begin{equation}
+J(\kappa)=\frac1T\sum_{t=1}^{T}\Bigl(c_{a_t}+\kappa\,\bigl\|\hat y_t^{(a_t)}-y_t\bigr\|_1/m\Bigr),\label{eq:J}
+\end{equation}
+which is minimized by acting when experience is adequate and paying for information when it is not. Sweeping $\kappa$ traces the trade-off between computational and measurement cost and accuracy.
+
+\subsection{Structural fusion and the fast answer}\label{sec:fusion}
+The fast path maps the whole observation to a joint representation in a single pass, with explicit multiplicative interactions between all inputs:
+\begin{equation}
+z_t=\tanh\!\bigl(W_2\tanh(W x_t+(Ux_t)\odot(Qx_t)+b)+b_2\bigr),\qquad \hat y_t=W_3z_t+b_3 ,\label{eq:sfp}
+\end{equation}
+where $x_t$ concatenates the masked sensor readings, the mask and $c_t$, and $(Ux)\odot(Qx)$ is a rank-$H$ factorization of all pairwise products $x_ix_j$. The depth is constant in the number of sensors. An ensemble of five independently initialized networks \citep{Lakshminarayanan2017} gives the mean answer $\hat y_t$ and the spread $u_t$ (mean over outputs of the ensemble standard deviation); $z_t$ is the representation of the first member. A calibrated error model $e(u)=a+bu$ is fitted by least squares to the absolute error on the validation set. Experiment E1 compares Eq.~(\ref{eq:sfp}) with a multilayer perceptron of equal parameter count, attention over sensor tokens, an iterative model that folds in one sensor at a time and a linear model.
+
+\subsection{Structural perception and detectability}\label{sec:perception}
+Two channels assess the observation before it is trusted. The \emph{feature} channel is position-independent:
+\begin{equation}
+s_F(x)=\max_i \bigl|x_i-\mu_i\bigr|/\sigma_i ,
+\end{equation}
+it asks whether each value, on its own, is typical of the training data. The \emph{contextual} channel uses a learned spatial memory: for every sensor, a ridge regression $\hat s_i(s_{-i},c)$ trained on the training data predicts the reading from all other readings and the globals, and
+\begin{equation}
+s_C(x)=\max_i\bigl|s_i-\hat s_i(s_{-i},c)\bigr|/r_i ,
+\end{equation}
+with $r_i$ the residual scale. Each score is converted into a reference-calibrated $p$-value against the validation set, $p=(1+\#\{\text{reference scores}\ge s\})/(N_{\mathrm{ref}}+1)$, which is valid under exchangeability \citep{Angelopoulos2023}. The two channels follow the separation of feature rarity and contextual contrast in multichannel structural anomaly detection \citep{MyUncleVision}; here they are applied to a sensor lattice and used for control rather than for detection alone.
+
+The \emph{detectability} of a change by a channel is the area under the ROC curve (AUROC) of the channel's score between changed and unchanged observations. One case is decided by construction:
+
+\begin{proposition}[Invisible changes]\label{prop:invisible}
+If a change of the hidden parameters $\theta$ leaves the distribution of the observation $x$ unchanged, then every score computed from $x$ alone, including $s_F$, $s_C$, the ensemble spread $u$ and any input-space shift test, has AUROC exactly $1/2$ for that change.
+\end{proposition}
+
+\begin{proof}
+Changed and unchanged observations are identically distributed, so any function of the observation has the same distribution in both groups and the Mann--Whitney statistic has expectation $1/2$.
+\end{proof}
+
+A change of the hidden physics is therefore not merely hard but impossible to detect from the inputs, however good the perception. An alarm-free observation is not evidence that nothing has changed; the only remedies are evidence from the world (escalation) and a prior belief about how fast the world changes. This is the formal role of the age discount in Eq.~(\ref{eq:R}).
+
+\subsection{Episodic memory, recollection and reliability}\label{sec:memory}
+The memory holds verified records $\mathcal M_t=\{(z_j,\,r^{g}_j,\,r^{s}_j,\,\tau_j)\}$: the representation of a past situation, the residuals $r^g_j=y_j-\hat y_j$ and $r^s_j=y_j-y^{\mathrm{sim}}_j$ of the fast answer and of the simulator against the verified outcome, and the time of verification. It starts with the 500 validation situations at $\tau=0$ (the experience available at deployment) and keeps at most 800 later records (first in, first out). With the kernel $k(z,z')=\exp(-\|z-z'\|^2/2\sigma^2)$, $\sigma$ the median pairwise distance of validation representations, and weights $w_j=k(z_t,z_j)\,e^{-\hat\lambda_t(t-\tau_j)}$, recollection gives
+\begin{equation}
+\hat d^{\,g}_t=\frac{\sum_j w_jr^g_j}{\sum_jw_j+w_0},\qquad \hat d^{\,s}_t=\frac{\sum_j w_jr^s_j}{\sum_jw_j+w_0},\qquad \hat s_t=\Bigl\langle\Bigl(\frac{\sum_jw_j(r^s_j-\hat d^{\,s}_t)^2}{\sum_jw_j+w_0}\Bigr)^{1/2}\Bigr\rangle ,\label{eq:recall}
+\end{equation}
+a correction for the fast answer, a correction for the simulator (a time-weighted model-discrepancy estimate, compare \citealp{Kennedy2001}) and the dispersion of the recollected evidence ($\langle\cdot\rangle$: mean over outputs; $w_0=0.5$ shrinks toward no correction when little relevant experience exists). The reliability $R_t$ of Eq.~(\ref{eq:R}) is the largest weight. Familiarity $F_t=\max_j k(z_t,z_j)$ is the special case $\hat\lambda=0$.
+
+The rate of change is learned from surprises. At every escalation the system compares the verified outcome with the answer it would have given; a surprise is an error above a tolerance (1.5 times the 95th percentile of the validation error). With $\bar\sigma_t$ an exponentially weighted average of surprise indicators (weight $\gamma=0.25$),
+\begin{equation}
+\hat\lambda_t=\lambda_{\min}+(\lambda_{\max}-\lambda_{\min})\,\bar\sigma_t ,\label{eq:lambda}
+\end{equation}
+with $\lambda_{\max}=1/30$ per episode; the typical size of a change, $\hat D_t$, is an exponentially weighted average of surprise magnitudes starting from a prior $D_0$. A world that keeps surprising the system ages its experience faster. Memory is updated only with verified outcomes: repetition of the system's own answers does not count as experience. The \emph{self-reinforcing} variant tested in H5 instead stores its own answer, with the current time, whenever it does not escalate.
+
+\subsection{Metacognitive controller}\label{sec:controller}
+\paragraph{Explore.} If the contextual $p$-value is below $\alpha=0.01$, the expected value of looking again is $\kappa\,\hat\pi_t\,\hat D^{\mathrm f}_t$, where $\hat\pi_t$ is the learned share of contextual alarms that revealed a fault (a Beta(1,1) estimate updated after each re-acquisition) and $\hat D^{\mathrm f}_t$ the learned size of the error a fault caused (prior $0.02$). The observation is re-acquired if this exceeds $c_{\mathrm{exp}}$; a faulty reading is then replaced by the correct one.
+
+\paragraph{Act, verify or escalate.} The expected errors are
+\begin{align}
+\hat E_{\mathrm{act}}&=e(u_t)+\delta_t, & \hat E_{\mathrm{ver}}&=\delta_t, & \hat E_{\mathrm{esc}}&=\sigma_{\mathrm{meas}}, & \delta_t&=(1-R_t)\,\hat D_t+\hat s_t ,\label{eq:E}
+\end{align}
+where $\delta_t$ is the error expected from changes that the system's experience may not reflect: zero if a fresh, nearby verification exists, up to $\hat D_t$ if the situation is unfamiliar or its experience is old. Verification removes the surrogate's error $e(u_t)$ but not $\delta_t$, because the simulator shares the system's ignorance of the hidden physics. The controller chooses $a_t=\arg\min_a\,c_a+\kappa\hat E_a$ and reports $\hat y_t+\hat d^{\,g}_t$, $y^{\mathrm{sim}}_t+\hat d^{\,s}_t$ or the measured outcome. With probability $\epsilon$ it escalates regardless (a spot check), which keeps the change-rate estimate informed when the controller would otherwise never look. The decision is myopic: it does not credit verification with its value for future decisions.
+
+\paragraph{Settings.} Three settings were chosen on development streams only (Section~\ref{sec:design}): the prior change size $D_0$, the floor rate $\lambda_{\min}$ and the spot-check rate $\epsilon$. All others were fixed when the method was written and are listed in the code.
