@@ -6,6 +6,13 @@ Confirmatory data: heat streams with seeds 100-109 and the Burgers streams with 
 before the freeze; its surrogate ensemble is trained only after the freeze, with the same code and settings).
 Frozen code and settings: git tag `freeze-1`.
 
+Settings chosen on the development streams (54-point grid, mean relative regret to the hindsight oracle 0.129; runner-up
+0.138): prior change size D0 = 0.06, floor change rate lam_min = 1/5000 per episode, spot-check rate eps = 0.005,
+change size learned from surprises only (dmode = 0). All other settings are as written in `eisf/experience.py`
+(lam_max = 1/30, gamma = 0.25, gamma_D = 0.3, w0 = 0.5, memory cap 800, kernel width = median validation distance,
+alpha = 0.01, c_exp = 0.05, c_esc = 20, prior fault error 0.02). Sensitivity runs after the confirmation (c_esc = 5
+and 100) are labelled exploratory.
+
 Decision rule for "A beats B": the mean over the 10 seeds of the paired difference J(A) - J(B) is negative and its
 95% t interval excludes zero. J = mean over the 2,000 episodes of (compute cost + kappa x absolute error). Hypotheses
 H2-H5 and H7 are evaluated at kappa = 300, 1000 and 3000 in every listed scenario; a hypothesis is supported only if

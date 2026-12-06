@@ -23,8 +23,10 @@ import numpy as np
 
 SIGMA_MEAS = 0.003
 
-DEFAULTS = dict(lam_min=1 / 2000, lam_max=1 / 30, gamma=0.25, gamma_D=0.3, D0=0.06, w0=0.5, eps=0.01, cap=800,
-                bw=1.0, c_esc=20.0, fail_tol=0.05, c_exp=0.05, alpha=0.01, Df0=0.02)
+# D0, lam_min, eps and dmode were chosen on development streams only (experiments/tune_dev.py, results/tune_dev.json);
+# everything else was fixed when the method was written.  Frozen at git tag freeze-1.
+DEFAULTS = dict(lam_min=1 / 5000, lam_max=1 / 30, gamma=0.25, gamma_D=0.3, D0=0.06, w0=0.5, eps=0.005, cap=800,
+                bw=1.0, c_esc=20.0, fail_tol=0.05, c_exp=0.05, alpha=0.01, Df0=0.02, dmode=0)
 
 EI_FAMILY = ("ei", "ei_no_decay", "ei_fixed_lam", "ei_no_corr", "ei_no_verify", "ei_no_escalate", "ei_no_spot",
              "ei_no_reliability", "ei_feature_only", "ei_no_perception", "self", "passive")
