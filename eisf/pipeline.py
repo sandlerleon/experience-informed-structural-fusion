@@ -13,7 +13,7 @@ ENS_DIR = os.path.join(D.ROOT, "results", "ensembles")
 
 
 def _make(kind, arch, seed, H=64):
-    n_s = D.N_SENS[kind]; n_g = 9 if kind == "heat" else 3
+    n_s = D.N_SENS[kind]; n_g = {"heat": 9, "burgers": 3, "rd": 2}[kind]
     kw = {"pos": (D.sensors(kind) if kind == "heat" else np.c_[D.sensors(kind), np.zeros(n_s)])} if arch in ("ATT", "SEQ") else {}
     return Mo.ARCH[arch](n_s, n_g, 8, H=H, seed=seed, **kw)
 
@@ -90,3 +90,48 @@ def context(kind, st, members, cal, fault_seed=None, p_fault=Pc.P_FAULT):
     c_act = sum(m.flops() for m in members) / D.cost_units(kind)
     return Context(st, g, u, z, cal["zv"], cal["rv"], cal["coef"], cal["tol"], c_act, cal["sigma"],
                    clean=(gc, uc, zc), pF=pF, pC=pC, fault=fl)
+
+
+# ---------------------------------------------------------------- v2
+_CH2 = {}
+
+
+def channels2(kind):
+    if kind not in _CH2:
+        d = D.training_set(kind)
+        _CH2[kind] = Pc.Channels2(d["train_S"], d["train_G"], d["val_S"], d["val_G"], xy=D.sensors(kind) if kind == "heat" else None)
+    return _CH2[kind]
+
+
+def direct_sim_obs(kind, scenario, seed, st, So, fl, mech="v1", fault_seed=0):
+    """Simulator answers for the observed (possibly faulty) sensors by direct numerical data assimilation (v2), cached.
+    y_sim_obs = y_sim + [sim(assimilated faulty field) - sim(clean field)] for faulty rows, both re-run in one batch so
+    that time-step choices cancel."""
+    tag = "%s_dsim_%s_%d_%s_%d.npy" % (kind, scenario, seed, mech, fault_seed)
+    f = os.path.join(D.CACHE, tag)
+    if os.path.exists(f):
+        return np.load(f)
+    rows = np.where(fl > 0)[0]
+    out = st["y_sim"].copy()
+    if len(rows):
+        p = D.stream_params(kind, scenario, seed, mech=mech)
+        ya = D.assimilated_sim(kind, p, st["S"], So, rows)
+        yc = D.assimilated_sim(kind, p, st["S"], st["S"], rows)       # zero increment: same batch, clean field
+        out[rows] = st["y_sim"][rows] + (ya - yc)
+    np.save(f, out)
+    return out
+
+
+def context2(kind, scenario, seed, members, cal, fault_seed, mech="v1", p_fault=Pc.P_FAULT, dsim=True):
+    """v2 decision context: as context(), plus all perception channels and (dsim=True) the directly assimilated
+    simulator answers for faulty observations instead of the surrogate-based approximation."""
+    st = D.stream(kind, scenario, seed, mech=mech)
+    ctx = context(kind, st, members, cal, fault_seed=fault_seed, p_fault=p_fault)
+    d = D.training_set(kind)
+    So, fl = Pc.inject(st["S"], np.random.default_rng(fault_seed), p_fault, d["train_S"])
+    assert (fl == ctx.fault).all()
+    ctx.st["y_sim_obs_surrogate"] = ctx.st["y_sim_obs"]
+    if dsim:
+        ctx.st["y_sim_obs"] = direct_sim_obs(kind, scenario, seed, st, So, fl, mech, fault_seed)
+    ctx.pch = channels2(kind).pvalues_all(So, st["G"])
+    return ctx

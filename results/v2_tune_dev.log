@@ -1,0 +1,50 @@
+abrupt 1 441s
+stationary 1 444s
+stationary 0 452s
+volatile 0 498s
+gradual 1 514s
+gradual 0 592s
+abrupt 0 613s
+stationary 2 791s
+abrupt 2 796s
+volatile 1 807s
+volatile 2 845s
+gradual 2 858s
+g25 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.8} {'regret': 0.132, 'stationary': 4.122, 'abrupt': 9.005, 'gradual': 17.622, 'volatile': 14.804}
+g23 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.95} {'regret': 0.139, 'stationary': 3.937, 'abrupt': 9.267, 'gradual': 17.882, 'volatile': 15.836}
+g5 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.95} {'regret': 0.14, 'stationary': 3.952, 'abrupt': 9.111, 'gradual': 18.288, 'volatile': 15.433}
+g8 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.95} {'regret': 0.143, 'stationary': 4.159, 'abrupt': 9.188, 'gradual': 18.122, 'volatile': 15.05}
+g26 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.95} {'regret': 0.143, 'stationary': 4.172, 'abrupt': 9.211, 'gradual': 17.803, 'volatile': 14.924}
+g22 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.8} {'regret': 0.145, 'stationary': 3.937, 'abrupt': 9.576, 'gradual': 17.817, 'volatile': 15.479}
+g6 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.5} {'regret': 0.146, 'stationary': 4.127, 'abrupt': 9.464, 'gradual': 18.044, 'volatile': 15.485}
+g4 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.8} {'regret': 0.146, 'stationary': 3.942, 'abrupt': 9.558, 'gradual': 18.019, 'volatile': 15.752}
+g7 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.8} {'regret': 0.147, 'stationary': 4.147, 'abrupt': 9.464, 'gradual': 17.938, 'volatile': 15.08}
+g19 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.8} {'regret': 0.153, 'stationary': 3.87, 'abrupt': 9.011, 'gradual': 19.336, 'volatile': 16.542}
+g2 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.95} {'regret': 0.154, 'stationary': 3.867, 'abrupt': 8.926, 'gradual': 19.577, 'volatile': 16.323}
+g1 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.8} {'regret': 0.155, 'stationary': 3.862, 'abrupt': 9.049, 'gradual': 19.532, 'volatile': 16.802}
+g20 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.95} {'regret': 0.156, 'stationary': 3.881, 'abrupt': 9.229, 'gradual': 19.433, 'volatile': 16.786}
+g24 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.02, 'q_jump': 0.5} {'regret': 0.156, 'stationary': 4.092, 'abrupt': 9.32, 'gradual': 17.941, 'volatile': 15.502}
+g21 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.5} {'regret': 0.158, 'stationary': 3.937, 'abrupt': 9.551, 'gradual': 17.842, 'volatile': 16.365}
+ei  {'regret': 0.159, 'stationary': 3.94, 'abrupt': 9.937, 'gradual': 20.326, 'volatile': 16.524}
+g0 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.5} {'regret': 0.166, 'stationary': 3.857, 'abrupt': 9.594, 'gradual': 19.565, 'volatile': 16.73}
+g18 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 1.0, 'eps': 0.005, 'q_jump': 0.5} {'regret': 0.167, 'stationary': 3.855, 'abrupt': 9.277, 'gradual': 19.377, 'volatile': 17.394}
+g3 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 1.0, 'eps': 0.01, 'q_jump': 0.5} {'regret': 0.169, 'stationary': 3.923, 'abrupt': 10.391, 'gradual': 18.167, 'volatile': 16.208}
+g14 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.95} {'regret': 0.184, 'stationary': 3.952, 'abrupt': 8.864, 'gradual': 19.463, 'volatile': 18.063}
+g32 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.95} {'regret': 0.187, 'stationary': 3.937, 'abrupt': 9.274, 'gradual': 19.504, 'volatile': 18.025}
+g17 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.95} {'regret': 0.195, 'stationary': 4.159, 'abrupt': 9.467, 'gradual': 19.395, 'volatile': 17.525}
+g11 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.95} {'regret': 0.196, 'stationary': 3.867, 'abrupt': 9.235, 'gradual': 21.007, 'volatile': 18.54}
+g35 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.95} {'regret': 0.198, 'stationary': 4.174, 'abrupt': 9.307, 'gradual': 19.295, 'volatile': 17.479}
+g10 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.8} {'regret': 0.2, 'stationary': 3.862, 'abrupt': 9.264, 'gradual': 21.188, 'volatile': 18.827}
+g28 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.8} {'regret': 0.201, 'stationary': 3.87, 'abrupt': 9.204, 'gradual': 21.206, 'volatile': 19.155}
+g29 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.95} {'regret': 0.201, 'stationary': 3.881, 'abrupt': 9.163, 'gradual': 21.016, 'volatile': 18.978}
+g34 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.8} {'regret': 0.207, 'stationary': 4.125, 'abrupt': 9.701, 'gradual': 19.637, 'volatile': 17.739}
+g13 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.8} {'regret': 0.208, 'stationary': 3.942, 'abrupt': 9.76, 'gradual': 19.714, 'volatile': 18.086}
+g30 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.5} {'regret': 0.209, 'stationary': 3.937, 'abrupt': 9.635, 'gradual': 20.175, 'volatile': 18.509}
+g31 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.8} {'regret': 0.211, 'stationary': 3.937, 'abrupt': 9.689, 'gradual': 19.635, 'volatile': 18.411}
+g16 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.8} {'regret': 0.211, 'stationary': 4.147, 'abrupt': 9.732, 'gradual': 19.56, 'volatile': 17.945}
+g15 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.5} {'regret': 0.213, 'stationary': 4.127, 'abrupt': 9.505, 'gradual': 19.677, 'volatile': 17.951}
+g9 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.5} {'regret': 0.213, 'stationary': 3.857, 'abrupt': 9.364, 'gradual': 21.436, 'volatile': 18.887}
+g12 {'hz_a': 0.02, 'hz_b': 50, 'tol_k': 2.0, 'eps': 0.01, 'q_jump': 0.5} {'regret': 0.215, 'stationary': 3.923, 'abrupt': 10.284, 'gradual': 19.911, 'volatile': 18.451}
+g33 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.02, 'q_jump': 0.5} {'regret': 0.215, 'stationary': 4.098, 'abrupt': 9.423, 'gradual': 19.986, 'volatile': 17.942}
+g27 {'hz_a': 0.05, 'hz_b': 250, 'tol_k': 2.0, 'eps': 0.005, 'q_jump': 0.5} {'regret': 0.217, 'stationary': 3.855, 'abrupt': 9.273, 'gradual': 21.453, 'volatile': 19.34}
+conf  {'regret': 1.755, 'stationary': 3.877, 'abrupt': 16.123, 'gradual': 61.792, 'volatile': 28.693}

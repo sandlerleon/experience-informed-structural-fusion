@@ -35,6 +35,9 @@ def _field_eval(p, X, Y):
     f = q["b0"] + q["gx"] * (X - 0.5) + q["gy"] * (Y - 0.5)
     for k in range(3):
         f = f + p["ba"][:, k, None, None] * np.exp(-((X - p["bx"][:, k, None, None]) ** 2 + (Y - p["by"][:, k, None, None]) ** 2) / (2 * 0.12 ** 2))
+    if "inc_w" in p:                    # v2: data-assimilation increment (kernel weights at the sensor positions)
+        for i in range(p["inc_w"].shape[1]):
+            f = f + p["inc_w"][:, i, None, None] * np.exp(-((X - p["inc_x"][:, i, None, None]) ** 2 + (Y - p["inc_y"][:, i, None, None]) ** 2) / (2 * HEAT_INC_L ** 2))
     return f
 
 
@@ -55,7 +58,8 @@ def heat_solve(p, n, t_end=T_H, chunk=2000):
         alpha = q["alpha0"][:, None, None] * np.ones((1, n, n))
         strip = (X[None] >= q["xd"][:, None, None]) & (X[None] < q["xd"][:, None, None] + 0.12)
         alpha = alpha * np.where(strip, 1.0 - q["delta"][:, None, None], 1.0)
-        src = q["A"][:, None, None] * np.exp(-((X[None] - q["cx"][:, None, None]) ** 2 + (Y[None] - q["cy"][:, None, None]) ** 2) / (2 * q["w"][:, None, None] ** 2))
+        cx = q["cx"] + (q["dcx"] if "dcx" in q else 0.0)          # v2 hidden mechanism: displaced source
+        src = q["A"][:, None, None] * np.exp(-((X[None] - cx[:, None, None]) ** 2 + (Y[None] - q["cy"][:, None, None]) ** 2) / (2 * q["w"][:, None, None] ** 2))
         beta = q["beta"][:, None, None]
         ap = np.pad(alpha, ((0, 0), (1, 1), (1, 1)), mode="edge")
         ax = 2 * ap[:, 1:, 1:-1] * ap[:, :-1, 1:-1] / (ap[:, 1:, 1:-1] + ap[:, :-1, 1:-1])      # (b, n+1, n) faces in x
@@ -91,6 +95,7 @@ def _bilinear(Tp, n, pts):
 
 
 HEAT_FINE, HEAT_COARSE, HEAT_REF = 31, 15, 63
+HEAT_INC_L, BURG_INC_L, RD_INC_L = 0.15, 0.06, 0.06       # v2: correlation lengths of the assimilation increments
 
 
 def heat_draw(B, rng, regime="nominal", hidden=None):
@@ -149,13 +154,23 @@ def burgers_u0(p, x):
     u = p["off"][:, None] + 0 * x[None]
     for k in range(3):
         u = u + p["a"][:, k, None] * np.sin(2 * np.pi * (k + 1) * x[None] + p["ph"][:, k, None]) / (k + 1)
+    if "inc_w" in p:
+        u = u + _inc1d(p, x, BURG_INC_L, periodic=True)
     return u
+
+
+def _inc1d(p, x, L, periodic):
+    d = x[None, None, :] - p["inc_x"][:, :, None]
+    if periodic:
+        d = d - np.round(d)
+    return (p["inc_w"][:, :, None] * np.exp(-d ** 2 / (2 * L * L))).sum(1)
 
 
 def burgers_solve(p, n, t_end=B_T_H):
     x = np.arange(n) / n; h = 1.0 / n
     u = burgers_u0(p, x)
     nu = (p["nu0"] * p["m"])[:, None]; c = p["c"][:, None]
+    kd = p["k"][:, None] if "k" in p else 0.0                    # v2 hidden mechanism: linear damping
     umax = np.abs(u).max() + np.abs(c).max() + 1e-9
     dt = 0.4 * min(h / umax, h * h / (2 * float(nu.max())))
     steps = int(np.ceil(t_end / dt)); dt = t_end / steps
@@ -164,7 +179,7 @@ def burgers_solve(p, n, t_end=B_T_H):
         # local Lax-Friedrichs flux for 0.5 u^2 + c u
         fl = lambda a, b: 0.5 * (0.5 * a * a + c * a + 0.5 * b * b + c * b) - 0.5 * np.maximum(np.abs(a + c), np.abs(b + c)) * (b - a)
         F = fl(u, up); Fm = fl(um, u)
-        u = u - dt / h * (F - Fm) + dt * nu * (up - 2 * u + um) / (h * h)
+        u = u - dt / h * (F - Fm) + dt * nu * (up - 2 * u + um) / (h * h) - dt * kd * u
     xp = B_PROBES * n
     i0 = np.floor(xp).astype(int) % n; i1 = (i0 + 1) % n; t = xp - np.floor(xp)
     return u[:, i0] * (1 - t) + u[:, i1] * t, steps * n
@@ -173,4 +188,58 @@ def burgers_solve(p, n, t_end=B_T_H):
 def burgers_inputs(p, sensors_x):
     sv = burgers_u0(p, sensors_x)
     g = np.stack([p["nu0"] * 50, p["off"], np.abs(p["a"]).sum(1) / 3], 1)
+    return sv, g
+
+
+# ---------------------------------------------------------------- reaction-diffusion 1D (v2: third, held-out benchmark)
+# Fisher-KPP with linear loss: u_t = D u_xx + r u (1 - u) - kl u on [0, 1], no-flux boundaries, explicit scheme.
+# Observed: initial field at sensors, nominal diffusivity D0 and growth rate r0.  Hidden: growth-rate multiplier mr and a
+# linear loss kl (e.g. an unmodelled harvesting / decay process).  QoI: u at 8 probes after t_H.
+RD_T_H = 0.25
+RD_PROBES = np.linspace(0.0625, 0.9375, 8)
+RD_FINE = 128
+
+
+def rd_draw(B, rng, regime="nominal", hidden=None):
+    sh = regime == "shifted"
+    p = {"a": rng.uniform(0.1, 0.8, (B, 3)), "x0": rng.uniform(0.1, 0.9, (B, 3)), "s0": rng.uniform(0.05, 0.12, (B, 3)),
+         "b": rng.uniform(0.0, 0.1, B),
+         "D0": rng.uniform(0.002, 0.01, B) if not sh else rng.uniform(0.01, 0.02, B),
+         "r0": rng.uniform(1.0, 4.0, B) if not sh else rng.uniform(4.0, 7.0, B)}
+    hid = {"mr": 1.0, "kl": 0.0}
+    if hidden:
+        hid.update(hidden)
+    for k, v in hid.items():
+        p[k] = np.broadcast_to(np.asarray(v, float), (B,)).copy()
+    return p
+
+
+def rd_u0(p, x):
+    u = p["b"][:, None] + 0 * x[None]
+    for k in range(3):
+        u = u + p["a"][:, k, None] * np.exp(-(x[None] - p["x0"][:, k, None]) ** 2 / (2 * p["s0"][:, k, None] ** 2))
+    if "inc_w" in p:
+        u = u + _inc1d(p, x, RD_INC_L, periodic=False)
+    return u
+
+
+def rd_solve(p, n, t_end=RD_T_H):
+    h = 1.0 / n
+    x = (np.arange(n) + 0.5) * h
+    u = rd_u0(p, x)
+    Dd = p["D0"][:, None]; r = (p["r0"] * p["mr"])[:, None]; kl = p["kl"][:, None]
+    dt = 0.4 * min(h * h / (2 * float(Dd.max())), 0.1 / (float(r.max()) + float(kl.max()) + 1e-9))
+    steps = int(np.ceil(t_end / dt)); dt = t_end / steps
+    for _ in range(steps):
+        ue = np.concatenate([u[:, :1], u, u[:, -1:]], 1)            # no-flux (mirror) ghost cells
+        lap = (ue[:, 2:] - 2 * u + ue[:, :-2]) / (h * h)
+        u = u + dt * (Dd * lap + r * u * (1 - u) - kl * u)
+    xp = RD_PROBES / h - 0.5
+    i0 = np.clip(np.floor(xp).astype(int), 0, n - 2); t = xp - i0
+    return u[:, i0] * (1 - t) + u[:, i0 + 1] * t, steps * n
+
+
+def rd_inputs(p, sensors_x):
+    sv = rd_u0({k: v for k, v in p.items() if not k.startswith("inc_")}, sensors_x)
+    g = np.stack([p["D0"] * 100, p["r0"] / 4], 1)
     return sv, g

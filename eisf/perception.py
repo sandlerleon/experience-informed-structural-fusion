@@ -91,3 +91,55 @@ def auroc(pos, neg):
         ranks[order[i0:i0 + c]] = i0 + (c + 1) / 2
     n1 = len(pos)
     return float((ranks[:n1].sum() - n1 * (n1 + 1) / 2) / (n1 * len(neg)))
+
+
+class Channels2(Channels):
+    """v2: two further structural channels (optional; tested by ablation).
+
+    orientation  (2-D fields only) s_O = 1 - cos(grad_obs, grad_ctx): the direction of the planar gradient fitted to the
+                 observed sensor field versus that of the field reconstructed by the learned spatial memory (each sensor
+                 predicted from the others).  A corrupted reading tilts the observed gradient but not the reconstruction.
+    composition  s_P = squared reconstruction error of the standardized sensor vector outside the principal subspace
+                 that holds 95% of the training variance (how unlike every remembered global configuration the field is).
+    Both are calibrated to p-values on the validation set like the v1 channels.  The combined channel uses the smallest
+    of the available p-values with a Bonferroni factor.
+    """
+
+    def __init__(self, S, G, Sv, Gv, xy=None, lam=1e-2):
+        super().__init__(S, G, Sv, Gv, lam)
+        self.xy = xy
+        Zs = (S - self.mu[:self.n]) / self.sd[:self.n]
+        U, sv, Vt = np.linalg.svd(Zs - Zs.mean(0), full_matrices=False)
+        k = int(np.searchsorted(np.cumsum(sv ** 2) / (sv ** 2).sum(), 0.95) + 1)
+        self.pc_mean, self.pc = Zs.mean(0), Vt[:k]
+        if xy is not None:
+            self.A_plane = np.c_[np.ones(len(xy)), xy]
+        self.refO = np.sort(self.orientation(Sv, Gv)) if xy is not None else None
+        self.refP = np.sort(self.composition(Sv, Gv))
+
+    def recon(self, S, G):
+        Z = (np.c_[S, G] - self.mu) / self.sd
+        out = np.empty((len(Z), self.n))
+        for i in range(self.n):
+            A = np.c_[np.delete(Z, i, 1), np.ones(len(Z))]
+            out[:, i] = A @ self.W[i]
+        return out * self.sd[:self.n] + self.mu[:self.n]
+
+    def orientation(self, S, G):
+        c_obs = np.linalg.lstsq(self.A_plane, S.T, rcond=None)[0][1:].T
+        c_rec = np.linalg.lstsq(self.A_plane, self.recon(S, G).T, rcond=None)[0][1:].T
+        cos = (c_obs * c_rec).sum(1) / (np.linalg.norm(c_obs, axis=1) * np.linalg.norm(c_rec, axis=1) + 1e-9)
+        return 1 - cos
+
+    def composition(self, S, G):
+        Z = (S - self.mu[:self.n]) / self.sd[:self.n] - self.pc_mean
+        return ((Z - (Z @ self.pc.T) @ self.pc) ** 2).sum(1)
+
+    def pvalues_all(self, S, G):
+        out = {"F": self.pval(self.refF, self.feature(S, G)), "C": self.pval(self.refC, self.context(S, G)),
+               "P": self.pval(self.refP, self.composition(S, G))}
+        if self.xy is not None:
+            out["O"] = self.pval(self.refO, self.orientation(S, G))
+        keys = ["C", "P"] + (["O"] if "O" in out else [])
+        out["CMB"] = np.minimum(1.0, len(keys) * np.min([out[k] for k in keys], 0))
+        return out
