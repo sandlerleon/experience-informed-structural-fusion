@@ -28,7 +28,7 @@ Against the best baseline v2 is significantly cheaper in the volatile heat and r
 \end{figure}
 
 \subsection{Which components carry the effect (H8, H9)}
-Table~\ref{tab:abl2} gives the paired differences when one component is removed. The age discount remains the decisive element: making reliability equal to familiarity raised the cost under drift by 4.6 to 14.7 on all three systems, every difference significant. The evidence atom, which converts a consistent physics surprise into an immediate loss of reliability, was the second most important (1.4 to 3.0, significant in eight of nine drifting cells).
+Table~\ref{tab:abl2} gives the paired differences when one component is removed. The age discount remains the decisive element: making reliability equal to familiarity raised the cost under drift by 4.6 to 14.7 on all three systems, every difference significant. The evidence atom, which converts a consistent physics surprise into an immediate loss of reliability, was the second most important (1.4 to 3.0, significant in eight of nine drifting cells). Figure~\ref{fig:timeline2} shows both on one stream: familiarity stays high throughout, while reliability drops at each consequential change and the hazard estimate rises and decays with the surprises.
 
 Source attribution of surprise had one large effect and few others. On the stationary Burgers stream, where the surrogate extrapolates poorly on unfamiliar inputs, measuring surprise against the surrogate raised the cost from 3.8 to 14.0 and the escalation share for unfamiliar, unchanged inputs from 5\% to 80\%; with attribution it equals that of the other systems (3\%--5\%). This confirms prospectively the post hoc finding of the first phase. Elsewhere, including the heat and reaction--diffusion systems, where the surrogate is accurate on unfamiliar inputs, attribution changed the cost by less than 1.4 in either direction; it beat surrogate-referenced surprise in 14 of 36 comparisons (H8 not supported).
 
@@ -38,6 +38,12 @@ The statistical hazard did not improve on simpler ageing (H9 not supported). It 
 \caption{Second-phase ablations, $\kappa=1000$: cost of EI-SFP v2 (first row) and paired differences of each variant from it (positive = variant more expensive), mean of ten seeds. $^{\ast}$95\% interval excludes zero.}\label{tab:abl2}
 \footnotesize\input{tab_v2_ablation}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_v2_timeline.pdf}
+\caption{One abrupt heat stream of the second phase (seed 200, displaced heat source, $\kappa=1000$). Top: error (25-episode mean) of the simulator and of EI-SFP v2; grey lines are change points (the first change has no effect on the outputs). Middle: familiarity stays high while reliability falls with each physics surprise. Bottom: the hazard estimate rises as soon as a consequential change produces physics surprises and decays after the system returns to nominal; red marks are attributed checks.}\label{fig:timeline2}
+\end{figure}
 
 \subsection{Calibration of the predicted error (H12)}
 Figure~\ref{fig:calib2} pools the decisions of all confirmation streams by decile of the predicted error of acting. The predicted error of acting rises monotonically with the realized error on all three systems (Spearman $\rho$ of decile means 1.00, 1.00 and 0.95) with slopes of 0.56, 0.78 and 0.71: the prediction is ordered correctly and conservative, overestimating the realized error by a factor of 1.3 to 1.8, as the triangle-inequality construction of Section~\ref{sec:v2} implies. The first-phase controller failed the same test on the heat system ($\rho=0.85$, slope 0.43). H12 is supported. In simulation the realized error of acting is known for every episode, including those on which the machine did not act, so the test is not restricted to checked episodes.
@@ -100,9 +106,3 @@ The wall-clock consequence is direct (Table~\ref{tab:scaling}). The heat simulat
 \footnotesize
 \input{tab_v2_dsim}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_v2_timeline.pdf}
-\caption{One abrupt heat stream of the second phase (seed 200, displaced heat source, $\kappa=1000$). Top: error (25-episode mean) of the simulator and of EI-SFP v2; grey lines are change points (the first change has no effect on the outputs). Middle: familiarity stays high while reliability falls with each physics surprise. Bottom: the hazard estimate rises as soon as a consequential change produces physics surprises and decays after the system returns to nominal; red marks are attributed checks.}\label{fig:timeline2}
-\end{figure}
