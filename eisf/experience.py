@@ -232,13 +232,14 @@ def run(ctx, policy, kappa, seed=0, **over):
 def summarize(act, err, cost, kappa, st, fail_tol=0.05):
     unf = st["unf"].astype(bool)
     keys = [k for k in st if k.startswith("h_")]
-    from .data import NOMINAL
-    kind = "heat" if "h_beta" in st else "burgers"
+    from .data import NOMINAL_V2
+    nominal = {k: v for d in NOMINAL_V2.values() for k, v in d.items()}      # all hidden parameters of all systems
     changed = np.zeros(len(err), bool)
-    for k, v in NOMINAL[kind].items():
-        if k == "xd":
+    for key in keys:                                                        # every hidden parameter present in the stream
+        k = key[2:]
+        if k == "xd" or k not in nominal:
             continue
-        changed |= np.abs(st["h_" + k] - v) > 1e-9
+        changed |= np.abs(st[key] - nominal[k]) > 1e-9
     exp_ = act >= 10
     act = act % 10
     out = {"err": float(err.mean()), "cost": float(cost.mean()), "J": float((cost + kappa * err).mean()),
