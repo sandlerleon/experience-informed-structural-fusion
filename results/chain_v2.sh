@@ -1,7 +1,4 @@
 cd /c/Users/Leon/Downloads/Observer_MLCSE_work/repo/experience-informed-structural-fusion
-python -u experiments/v2_gen.py rd > results/v2_gen_rd.log 2>&1
-python -u experiments/v2_gen.py burgers > results/v2_gen_burgers.log 2>&1
-python -u experiments/v2_gen.py heat > results/v2_gen_heat.log 2>&1
 python -u experiments/v2_streams.py rd confirm2 v2_confirm_rd > results/v2_confirm_rd.log 2>&1
 python -u experiments/v2_streams.py burgers confirm2 v2_confirm_burgers > results/v2_confirm_burgers.log 2>&1
 python -u experiments/v2_streams.py heat confirm2 v2_confirm_heat > results/v2_confirm_heat.log 2>&1

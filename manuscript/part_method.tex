@@ -76,9 +76,11 @@ The first phase identified the weakest element of the architecture: every large 
 
 \paragraph{Three sources of surprise.} In v2 a measurement is always accompanied by a simulator run (an \emph{attributed check}, cost $c_{\mathrm{esc}}+1$), so that after a check three discrepancies are available:
 \begin{equation}
-E^{\mathrm{sur}}_t=\bigl\|\hat y_t+\hat d^{\,\mathrm{int}}_t-y^{\mathrm{sim}}_t\bigr\|_1/m,\qquad
-E^{\mathrm{phys}}_t=\bigl\|y^{\mathrm{obs}}_t-(y^{\mathrm{sim}}_t+\hat d^{\,\mathrm{phys}}_t)\bigr\|_1/m,\qquad
-E^{\mathrm{sens}}_t=p_C(x_t) .\label{eq:attr}
+\begin{gathered}
+E^{\mathrm{sur}}_t=\bigl\|\hat y_t+\hat d^{\,\mathrm{int}}_t-y^{\mathrm{sim}}_t\bigr\|_1/m,\\
+E^{\mathrm{phys}}_t=\bigl\|y^{\mathrm{obs}}_t-(y^{\mathrm{sim}}_t+\hat d^{\,\mathrm{phys}}_t)\bigr\|_1/m,\\
+E^{\mathrm{sens}}_t=p_C(x_t) .
+\end{gathered}\label{eq:attr}
 \end{equation}
 The first measures a limitation of the machine and is stored in an \emph{internal-competence memory} of surrogate-versus-simulator residuals $r^{\mathrm{int}}=y^{\mathrm{sim}}-\hat y$, which is updated after every simulator run (verify or check) and does not age, because the machine's own errors do not change when the world does. The second, the corrected physics residual, is the only evidence of a change of the world; it is stored in the \emph{physics memory} of residuals $r^{\mathrm{phys}}=y^{\mathrm{obs}}-y^{\mathrm{sim}}$, which ages. It counts as a surprise when it exceeds the calibrated tolerance $\mathrm{TOL}_0+k_{\mathrm{tol}}\hat s_t$, where $\mathrm{TOL}_0$ is 1.5 times the 95th percentile of the residual produced by measurement noise alone and $\hat s_t$ the current dispersion of the recollected physics residuals, which absorbs ordinary model discrepancy. The third is the contextual $p$-value: a physics surprise observed on a structurally inconsistent observation that was not re-acquired is attributed to the sensors, not to the world. Table~\ref{tab:attr} summarizes the attribution.
 
@@ -102,7 +104,10 @@ P\bigl(N(\tau_j,t]=0\bigr)=\exp\Bigl(-\int_{\tau_j}^{t}\lambda(s)\,ds\Bigr)=e^{-
 \end{equation}
 which reduces to $e^{-\lambda(t-\tau_j)}$ for a constant hazard. v2 therefore uses
 \begin{equation}
-R_t=\max_j\; k(z_t,z_j)\,e^{-(\Lambda_t-\Lambda_{\tau_j})},\qquad \Lambda_t=\sum_{s<t}\hat\lambda_s+\sum_{s<t}\mathbb 1[\text{physics surprise at }s]\,\bigl(-\ln(1-q)\bigr) .\label{eq:R2}
+\begin{gathered}
+R_t=\max_j\; k(z_t,z_j)\,e^{-(\Lambda_t-\Lambda_{\tau_j})},\
+\Lambda_t=\sum_{s<t}\hat\lambda_s+\sum_{s<t}\mathbb 1[\mathrm{surprise}^{\mathrm{phys}}_s]\,\bigl(-\ln(1-q)\bigr) .
+\end{gathered}\label{eq:R2}
 \end{equation}
 The first sum is the integrated hazard. The second is an \emph{evidence atom}: a consistent physics surprise at time $s$ is direct evidence that a change occurred after every earlier verification, and conditioning the survival probability on that evidence multiplies it by $1-q$, where $q$ is the probability that such a surprise indicates a real change. The hazard itself is estimated statistically, as events over exposure with a Gamma$(a,b)$ prior and exponential forgetting ($\rho=0.97$ per check),
 \begin{equation}

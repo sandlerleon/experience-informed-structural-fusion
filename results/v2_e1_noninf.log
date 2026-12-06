@@ -1,0 +1,1 @@
+heat {'log_ratio_mean': -0.030059181273837644, 'ratio_mean': 0.9703881030450646, 'ratio_upper95': 1.0119129065566677, 'margin': 1.05, 'noninferior': True}

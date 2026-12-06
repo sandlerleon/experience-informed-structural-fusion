@@ -159,7 +159,7 @@ def fig_cost(tabs):
 # ------------------------------------------------------------------ main table: J at kappa = 1000
 def tab_main(tabs, k=1000):
     s = ("\\setlength{\\tabcolsep}{3pt}\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}llrrrrl}\n\\toprule\n"
-         "System & Scenario & v1 gate & EI v1 & EI v2 & best baseline & EI v2 $-$ best [95\\% CI] \\\\\n\\midrule\n")
+         "System & Scenario & v1 gate & EI v1 & EI v2 & best baseline & v2 $-$ best [95\\% CI] \\\\\n\\midrule\n")
     for kind, name in SYS:
         tab = tabs[kind]
         for i, sc in enumerate(SC):
@@ -168,7 +168,7 @@ def tab_main(tabs, k=1000):
             fam = next((f for f, L in FAMILIES.items() if bb in L), bb)
             s += "%s & %s & %.2f & %.2f & %.2f & %.2f (%s) & %+.2f [%+.2f, %+.2f]%s \\\\\n" % (
                 name if i == 0 else "", sc, mean(tab, sc, "conf", k), mean(tab, sc, "ei", k), mean(tab, sc, "ei2", k), mean(tab, sc, bb, k),
-                FAM_NAMES.get(fam, bb.replace("_", " ")), m, lo, hi, "$^{\\ast}$" if hi < 0 else ("$^{\\dagger}$" if lo > 0 else ""))
+                SHORT.get(fam, bb.replace("_", " ")), m, lo, hi, "$^{\\ast}$" if hi < 0 else ("$^{\\dagger}$" if lo > 0 else ""))
             NUM["main_%s_%s" % (kind, sc)] = {"conf": mean(tab, sc, "conf", k), "ei": mean(tab, sc, "ei", k), "ei2": mean(tab, sc, "ei2", k),
                                               "best": bb, "best_J": mean(tab, sc, bb, k), "diff": (m, lo, hi),
                                               "esc_ei2": mean(tab, sc, "ei2", k, "p_esc"), "esc_ei": mean(tab, sc, "ei", k, "p_esc")}
@@ -178,28 +178,32 @@ def tab_main(tabs, k=1000):
     open(os.path.join(MS, "tab_v2_main.tex"), "w").write(s)
 
 
-ABL = [("ei2", "EI-SFP v2 (full)"), ("ei2_noattr", "surprise against the surrogate (no attribution)"),
-       ("ei2_rate", "surprise-rate ageing (v1 rule)"), ("ei2_fixed", "fixed hazard 1/400"), ("ei2_nojump", "no evidence atom"),
-       ("ei2_nohazard", "no ageing (reliability = familiarity)"), ("ei2_nofloor", "no dispersion floor"),
-       ("ei2_noperc", "no perception"), ("ei2_cmb", "+ orientation and composition channels"), ("ei", "EI-SFP v1")]
+SHORT = {"conf_paid": "paid-label gate", "knn_recency": "recency kNN", "gp_local": "local GP", "bocpd": "BOCPD", "adwin": "ADWIN",
+         "periodic2": "periodic", "periodic": "periodic (v1)", "conf_dd": "Page-Hinkley", "conf": "gate (v1)",
+         "always_escalate": "always measure", "always_verify": "always simulate", "always_act": "always act"}
+
+ABL = [("ei2", "EI-SFP v2 (full)"), ("ei2_noattr", "no attribution of surprise"),
+       ("ei2_rate", "surprise-rate ageing (v1)"), ("ei2_fixed", "fixed hazard 1/400"), ("ei2_nojump", "no evidence atom"),
+       ("ei2_nohazard", "no ageing ($R=F$)"), ("ei2_nofloor", "no dispersion floor"),
+       ("ei2_noperc", "no perception"), ("ei2_cmb", "+ orient./compos. channels"), ("ei", "EI-SFP v1")]
 
 
 def tab_ablation(tabs, k=1000):
-    s = ("\\setlength{\\tabcolsep}{2.5pt}\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}lrrrrrrrrrrrr}\n\\toprule\n"
-         " & \\multicolumn{4}{c}{Heat} & \\multicolumn{4}{c}{Burgers} & \\multicolumn{4}{c}{Reaction-diffusion} \\\\\n"
-         "\\cmidrule{2-5}\\cmidrule{6-9}\\cmidrule{10-13}\nVariant & stat. & abr. & grad. & vol. & stat. & abr. & grad. & vol. & stat. & abr. & grad. & vol. \\\\\n\\midrule\n")
-    for lab, name in ABL:
-        cells = []
-        for kind, _ in SYS:
-            tab = tabs[kind]
+    s = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}lrrrr}\n\\toprule\n"
+         "Variant & stationary & abrupt & gradual & volatile \\\\\n")
+    for kind, sysname in SYS:
+        tab = tabs[kind]
+        s += "\\midrule\n\\multicolumn{5}{l}{\\emph{%s}} \\\\\n" % sysname
+        for lab, name in ABL:
+            if lab == "ei2_cmb" and kind != "heat":
+                continue
+            cells = []
             for sc in SC:
-                if lab == "ei2_cmb" and kind != "heat":
-                    cells.append("--"); continue
                 if lab == "ei2":
                     cells.append("%.2f" % mean(tab, sc, "ei2", k)); continue
                 m, lo, hi = A.paired(tab, sc, k, lab, "ei2")
                 cells.append("%+.2f%s" % (m, "$^{\\ast}$" if (lo > 0 or hi < 0) else ""))
-        s += name + " & " + " & ".join(cells) + " \\\\\n" + ("\\midrule\n" if lab == "ei2" else "")
+            s += name + " & " + " & ".join(cells) + " \\\\\n"
     s += "\\botrule\n\\end{tabular*}\n"
     open(os.path.join(MS, "tab_v2_ablation.tex"), "w").write(s)
 
@@ -307,7 +311,7 @@ def scaling(tabs):
     pa = np.mean([mean(th, sc, "ei2", 1000, "p_act") for sc in SC]); pv = np.mean([mean(th, sc, "ei2", 1000, "p_ver") for sc in SC])
     pe = np.mean([mean(th, sc, "ei2", 1000, "p_esc") for sc in SC])
     s = ("\\setlength{\\tabcolsep}{3pt}\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}rrrrrrr}\n\\toprule\n"
-         "Grid & simulator run (s) & discretization error & act / simulate & EI v2 compute (s) & always-simulate (s) & $J$ (EI v2, $c_\\mathrm{act}$ measured) \\\\\n\\midrule\n")
+         "Grid & sim.\\ run (s) & discr.\\ error & act/sim. & EI v2 (s) & always sim.\\ (s) & $J$, measured $c_\\mathrm{act}$ \\\\\n\\midrule\n")
     rows = {}
     for n in S["grids"]:
         ts = S["t_sim"][str(n)]
@@ -341,8 +345,15 @@ def dsim_v1():
             v = (mean(to, sc, "ei", 1000), mean(td, sc, "ei", 1000), mean(to, sc, "conf", 1000), mean(td, sc, "conf", 1000))
             out[kind][sc] = v
             s += "%s & %s & %.2f & %.2f & %.2f & %.2f \\\\\n" % (name if i == 0 else "", sc, *v)
-        H = A.hypothesis_table(td)
-        out[kind]["H"] = {h: [sum(r["ok"] for r in H[h]["rows"]), len(H[h]["rows"])] for h in ("H2", "H3", "H4", "H7")}
+        # the ablations that change memory dynamics were not re-run here; only H2 (vs confidence gate), H4 and H7 are re-checked
+        H = {"H2_conf": [], "H4": [], "H7": []}
+        for sc in SC:
+            for k in KE:
+                if sc != "stationary":
+                    H["H2_conf"].append(A.lower(td, sc, k, "ei", "conf")[0])
+                H["H4"].append(A.lower(td, sc, k, "ei", A.best_baseline(td, sc, k))[0])
+                H["H7"].append(A.lower(td, sc, k, "ei", "ei_feature_only")[0] and A.lower(td, sc, k, "ei", "ei_no_perception")[0])
+        out[kind]["H"] = {h: [int(sum(v)), len(v)] for h, v in H.items()}
         if kind == "heat":
             s += "\\midrule\n"
     s += "\\botrule\n\\end{tabular*}\n"
@@ -401,6 +412,36 @@ def hyp_table(H, cal, mem, e1):
     open(os.path.join(MS, "tab_v2_hyp.tex"), "w").write(s)
     return rows
 
+# ------------------------------------------------------------------ post hoc: decision regime against kappa, and what it means for compute
+def regime(tabs):
+    sj = json.load(open(os.path.join(RES, "v2_scaling.json")))
+    t_fast = sj["t_sur_single"] + sj["t_perc_single"]; t_ctrl = sj["t_ctrl"]
+    out = {}
+    s = (r"\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep\fill}rrrrrrrrrr}" "\n" r"\toprule" "\n"
+         r" & \multicolumn{3}{c}{Heat} & \multicolumn{3}{c}{Burgers} & \multicolumn{3}{c}{Reaction-diffusion} \\" "\n"
+         r"\cmidrule{2-4}\cmidrule{5-7}\cmidrule{8-10}" "\n"
+         r"$\kappa$ & act & verify & check & act & verify & check & act & verify & check \\" "\n" r"\midrule" "\n")
+    for k in KS:
+        row = []
+        for kind, _ in SYS:
+            v = [x for sc in SC for x in tabs[kind][(sc, "ei2", k)].values()]
+            pa, pv, pe = (float(np.mean([x[q] for x in v])) for q in ("p_act", "p_ver", "p_esc"))
+            out["%s_%d" % (kind, k)] = (pa, pv, pe)
+            row += [pa, pv, pe]
+        s += "{:,}".format(k) + " & " + " & ".join("%.2f" % x for x in row) + r" \\" + "\n"
+    s += r"\botrule" + "\n" + r"\end{tabular*}" + "\n"
+    open(os.path.join(MS, "tab_v2_regime.tex"), "w").write(s)
+    # predicted wall-clock per episode relative to always simulating (heat, scenarios pooled)
+    rel = {}
+    for k in KS:
+        pa = out["heat_%d" % k][0]
+        for n in ("31", "127", "255"):
+            ts = sj["t_sim"][n]
+            rel["%d_%s" % (k, n)] = ((1 - pa) * ts + pa * t_fast + t_ctrl) / ts
+    out["rel_compute"] = rel
+    NUM["regime"] = out
+    return out
+
 
 # ------------------------------------------------------------------ timeline (heat, abrupt, seed 200)
 def fig_timeline(kind="heat", sd=200, k=1000):
@@ -412,7 +453,7 @@ def fig_timeline(kind="heat", sd=200, k=1000):
     for cp in st["cps"]:
         for ax in axs:
             ax.axvline(cp, color="#bbbbbb", lw=0.6, zorder=0)
-    sm = lambda x, w=25: np.convolve(x, np.ones(w) / w, mode="same")
+    sm = lambda x, w=25: np.convolve(x, np.ones(w), mode="same") / np.convolve(np.ones(len(x)), np.ones(w), mode="same")   # edge-corrected mean
     axs[0].plot(t, sm(np.abs(st["y_sim"] - st["y_true"]).mean(1)), color="k", lw=0.9, label="simulator error (hidden change)")
     axs[0].plot(t, sm(e), color="#d62728", lw=0.9, label="EI-SFP v2 error")
     axs[0].set_ylabel("error (25-ep. mean)"); axs[0].legend(frameon=False, fontsize=6, ncol=2, loc="upper left"); axs[0].set_ylim(0, None)
@@ -440,7 +481,7 @@ if __name__ == "__main__":
     e1 = json.load(open(os.path.join(RES, "v2_e1_noninf_heat.json"))) if os.path.exists(os.path.join(RES, "v2_e1_noninf_heat.json")) else None
     if e1:
         e1 = {k: v for k, v in e1.items() if k != "runs"}
-    scaling(tabs); dsim_v1(); quad(tabs)
+    scaling(tabs); dsim_v1(); quad(tabs); regime(tabs)
     rows = hyp_table(H, cal, mem, e1)
     fig_timeline()
     NUM["H"] = {k: {"share": share(v), "by_system": {s: share(v, s) for s, _ in SYS}} for k, v in H.items()}

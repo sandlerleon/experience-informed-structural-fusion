@@ -1,93 +1,41 @@
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 113, in spawn_main
-    new_handle = reduction.duplicate(pipe_handle,
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 79, in duplicate
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 113, in spawn_main
-    new_handle = reduction.duplicate(pipe_handle,
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 79, in duplicate
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 132, in _main
-    self = reduction.pickle.load(from_parent)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\connection.py", line 979, in rebuild_pipe_connection
-    handle = dh.detach()
-             ^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 131, in detach
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 132, in _main
-    self = reduction.pickle.load(from_parent)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\connection.py", line 979, in rebuild_pipe_connection
-    handle = dh.detach()
-             ^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 131, in detach
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 132, in _main
-    self = reduction.pickle.load(from_parent)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\connection.py", line 979, in rebuild_pipe_connection
-    handle = dh.detach()
-             ^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 131, in detach
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 132, in _main
-    self = reduction.pickle.load(from_parent)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\connection.py", line 979, in rebuild_pipe_connection
-    handle = dh.detach()
-             ^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 131, in detach
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 122, in spawn_main
-    exitcode = _main(fd, parent_sentinel)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\spawn.py", line 132, in _main
-    self = reduction.pickle.load(from_parent)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\connection.py", line 979, in rebuild_pipe_connection
-    handle = dh.detach()
-             ^^^^^^^^^^^
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\reduction.py", line 131, in detach
-    return _winapi.DuplicateHandle(
-           ^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [WinError 5] Access is denied
+abrupt 201 813s
+stationary 201 825s
+stationary 200 852s
+gradual 200 864s
+abrupt 200 867s
+volatile 200 901s
+gradual 201 1079s
+stationary 202 1681s
+volatile 201 1696s
+abrupt 202 1733s
+volatile 202 1758s
+stationary 203 1776s
+gradual 202 1781s
+abrupt 203 2266s
+volatile 203 2666s
+gradual 203 2701s
+stationary 204 2711s
+abrupt 204 2732s
+volatile 204 2789s
+gradual 204 2816s
+stationary 205 3235s
+abrupt 205 3658s
+stationary 206 3680s
+volatile 205 3705s
+gradual 205 3711s
+abrupt 206 3739s
+gradual 206 3804s
+volatile 206 4132s
+stationary 207 4521s
+abrupt 207 4569s
+stationary 208 4581s
+volatile 207 4595s
+gradual 207 4596s
+abrupt 208 4643s
+gradual 208 4920s
+volatile 208 5168s
+stationary 209 5191s
+abrupt 209 5192s
+gradual 209 5207s
+volatile 209 5207s
+done 5209s

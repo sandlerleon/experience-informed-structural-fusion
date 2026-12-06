@@ -1,0 +1,15 @@
+grid 31 0.0081 s
+grid 63 0.0695 s
+grid 127 0.8853 s
+grid 255 19.9690 s
+C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_scaling.py:66: RuntimeWarning: divide by zero encountered in divide
+  t_sur_total = (time.perf_counter() - t) / min(400, (act == 0).sum()) * (act == 0).sum()
+C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_scaling.py:66: RuntimeWarning: invalid value encountered in scalar multiply
+  t_sur_total = (time.perf_counter() - t) / min(400, (act == 0).sum()) * (act == 0).sum()
+e2e 31 {'n_sim_calls': 2000, 'n_act': 0, 'measured_s': np.float64(nan), 'predicted_s': 17.098344769794494, 'always_verify_s': 16.140799969434738}
+e2e 63 {'n_sim_calls': 2000, 'n_act': 0, 'measured_s': np.float64(nan), 'predicted_s': 139.9791444656439, 'always_verify_s': 139.02159966528416}
+cact 31 0.1416905909693191 13.0439985219484
+cact 63 0.01645067739037012 13.0439985219484
+cact 127 0.0012915797485442294 13.0439985219484
+cact 255 5.726387386211614e-05 13.0439985219484
+done

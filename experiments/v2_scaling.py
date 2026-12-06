@@ -63,7 +63,8 @@ if __name__ == "__main__":
         t = time.perf_counter()
         for i in np.where(act == 0)[0][:400]:
             PL.predict(mem, ctx.st["S"][i:i + 1], ctx.st["G"][i:i + 1])
-        t_sur_total = (time.perf_counter() - t) / min(400, (act == 0).sum()) * (act == 0).sum()
+        n0 = int((act == 0).sum())
+        t_sur_total = (time.perf_counter() - t) / min(400, n0) * n0 if n0 else 0.0
         measured = t_sim_total + t_sur_total + out["t_ctrl"] * ctx.T
         predicted = len(idx_sim) * out["t_sim"][n] + (act == 0).sum() * out["t_sur_single"] + out["t_ctrl"] * ctx.T
         out["e2e"][n] = {"n_sim_calls": int(len(idx_sim)), "n_act": int((act == 0).sum()), "measured_s": measured, "predicted_s": float(predicted),

@@ -1,0 +1,23 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_streams.py", line 46, in job
+    out.append({"scenario": sc, "seed": sd, "label": label, "kappa": k, "s": X.summarize(a, e, c, k, ctx.st)})
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\eisf\experience.py", line 241, in summarize
+    changed |= np.abs(st["h_" + k] - v) > 1e-9
+                      ~~^^^^^^^^^^
+KeyError: 'h_m'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_streams.py", line 71, in <module>
+    for r in pool.imap_unordered(job, jobs):
+  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 873, in next
+    raise value
+KeyError: 'h_m'

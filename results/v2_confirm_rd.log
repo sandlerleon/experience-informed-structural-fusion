@@ -1,23 +1,41 @@
-multiprocessing.pool.RemoteTraceback: 
-"""
-Traceback (most recent call last):
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 125, in worker
-    result = (True, func(*args, **kwds))
-                    ^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_streams.py", line 46, in job
-    out.append({"scenario": sc, "seed": sd, "label": label, "kappa": k, "s": X.summarize(a, e, c, k, ctx.st)})
-                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\eisf\experience.py", line 241, in summarize
-    changed |= np.abs(st["h_" + k] - v) > 1e-9
-                      ~~^^^^^^^^^^
-KeyError: 'h_m'
-"""
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "C:\Users\Leon\Downloads\Observer_MLCSE_work\repo\experience-informed-structural-fusion\experiments\v2_streams.py", line 71, in <module>
-    for r in pool.imap_unordered(job, jobs):
-  File "C:\Users\Leon\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 873, in next
-    raise value
-KeyError: 'h_m'
+abrupt 200 850s
+volatile 200 856s
+stationary 200 859s
+gradual 201 866s
+stationary 201 912s
+gradual 200 963s
+abrupt 201 1060s
+stationary 202 1610s
+volatile 201 1633s
+abrupt 202 1658s
+gradual 202 1670s
+volatile 202 1733s
+stationary 203 1766s
+abrupt 203 1899s
+gradual 203 2476s
+volatile 203 2501s
+stationary 204 2529s
+abrupt 204 2549s
+gradual 204 2615s
+volatile 204 2636s
+stationary 205 2750s
+abrupt 205 3305s
+gradual 205 3354s
+stationary 206 3395s
+volatile 205 3398s
+abrupt 206 3478s
+gradual 206 3489s
+volatile 206 3599s
+stationary 207 4112s
+abrupt 207 4201s
+volatile 207 4223s
+gradual 207 4247s
+stationary 208 4270s
+abrupt 208 4296s
+gradual 208 4397s
+volatile 208 4786s
+stationary 209 4822s
+abrupt 209 4835s
+gradual 209 4851s
+volatile 209 4852s
+done 4853s

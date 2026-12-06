@@ -1,0 +1,20 @@
+\setlength{\tabcolsep}{3pt}\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llrrrrl}
+\toprule
+System & Scenario & v1 gate & EI v1 & EI v2 & best baseline & v2 $-$ best [95\% CI] \\
+\midrule
+Heat & stationary & 3.86 & 4.00 & 4.06 & 3.75 (ADWIN) & +0.31 [+0.28, +0.35]$^{\dagger}$ \\
+ & abrupt & 25.38 & 14.12 & 12.44 & 13.08 (Page-Hinkley) & -0.64 [-2.22, +0.94] \\
+ & gradual & 66.33 & 24.07 & 19.94 & 18.01 (local GP) & +1.93 [+1.82, +2.04]$^{\dagger}$ \\
+ & volatile & 34.63 & 16.99 & 15.73 & 18.99 (local GP) & -3.26 [-4.29, -2.22]$^{\ast}$ \\
+\midrule
+Burgers & stationary & 8.40 & 7.90 & 3.83 & 3.59 (BOCPD) & +0.24 [+0.22, +0.26]$^{\dagger}$ \\
+ & abrupt & 66.06 & 19.18 & 17.72 & 19.59 (paid-label gate) & -1.87 [-4.82, +1.08] \\
+ & gradual & 177.89 & 40.79 & 21.06 & 20.00 (always measure) & +1.06 [+0.89, +1.24]$^{\dagger}$ \\
+ & volatile & 93.90 & 26.67 & 20.85 & 20.00 (always measure) & +0.85 [-1.75, +3.45] \\
+\midrule
+Reaction-diffusion & stationary & 6.38 & 3.76 & 3.85 & 3.65 (BOCPD) & +0.20 [+0.17, +0.23]$^{\dagger}$ \\
+ & abrupt & 68.94 & 21.52 & 13.76 & 15.28 (paid-label gate) & -1.52 [-3.67, +0.63] \\
+ & gradual & 90.36 & 28.29 & 20.20 & 20.00 (always measure) & +0.20 [+0.13, +0.26]$^{\dagger}$ \\
+ & volatile & 69.16 & 25.52 & 17.96 & 20.00 (always measure) & -2.04 [-4.02, -0.07]$^{\ast}$ \\
+\botrule
+\end{tabular*}
