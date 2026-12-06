@@ -1,0 +1,10 @@
+\subsection{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \emph{Small, simulated systems.} Both testbeds are inexpensive to solve, so the surrogate is not needed for speed; costs are therefore expressed in units of one simulator run, and the escalation cost is an assumption (20, with 5 and 100 as exploratory sensitivity). The conclusions concern the decision problem, not the speed-up on any particular solver.
+\item \emph{Designed changes.} The hidden changes, their rates and the fault types were chosen by the author. The controller's advantage depends on changes that the inputs cannot reveal; where every change is visible in the inputs, input-based shift detection is sufficient and the age discount only adds cost.
+\item \emph{Faults through the surrogate.} A faulty reading is propagated to the simulator through its effect on the surrogate, which matches the simulator to about $10^{-2}$; a simulator with its own data assimilation could react differently.
+\item \emph{Myopic control.} The controller does not credit a verification with its value for later decisions; spot checks stand in for that value. A planning controller could do better.
+\item \emph{One representation.} Familiarity and recollection use the representation of a single ensemble member and one fixed kernel width; the effect of the representation was not studied.
+\item \emph{Tuning.} Four settings were chosen on development streams of the heat system; the Burgers replication used them unchanged, but its scenarios have the same structure as the heat scenarios.
+\item \emph{No claim about cognition.} The components are inspired by functional features of human experience. The experiments show what these components do for a machine; they say nothing about how human cognition is implemented and nothing about subjective experience.
+\end{itemize}

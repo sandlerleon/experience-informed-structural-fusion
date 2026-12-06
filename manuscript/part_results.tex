@@ -1,0 +1,91 @@
+\section{Results}\label{sec:results}
+
+\subsection{What each source of evidence can detect}\label{sec:detect}
+Table~\ref{tab:detect} gives the detectability of each kind of change. Sensor faults that keep every value typical (swapped and stuck readings) are nearly invisible to the feature channel (AUROC 0.51--0.59) and clearly visible to the contextual channel (0.80--1.00): the values are familiar, their arrangement is not. Unfamiliar situations are the reverse on the heat system (feature 0.99, contextual 0.49), where the new ranges keep the spatial structure of the field. The ensemble spread responds to both, less sharply. A change of the hidden physics is undetectable by every channel, as Proposition~\ref{prop:invisible} requires: the observations before and after the change are identically distributed.
+
+\begin{table}[t]
+\caption{Detectability (AUROC against unchanged observations) of each kind of change by the feature channel, the contextual channel and the ensemble spread, on the test sets with injected faults. 0.5 = no detection.}\label{tab:detect}
+\footnotesize
+\input{tab_detect}
+\end{table}
+
+\subsection{Structural fusion (E1, H1)}
+Table~\ref{tab:fusion} and Fig.~\ref{fig:fusion} compare the fast-path architectures on the stationary heat data (three seeds). With 16 sensors the one-pass structural fusion and the parameter-matched MLP reach the same test error (0.0078 and 0.0079, seed standard deviation 0.0001), and both are better than the narrower MLP (0.0092), attention fusion (0.0111), the iterative fold (0.0160) and the linear model (0.0273). The iterative model, which takes one sensor at a time, has six times the floating-point operations and a sequential depth of 19 instead of 3, and its error grows rather than falls as sensors are added (0.0138 at 8 sensors, 0.0191 at 32), whereas the one-pass models improve. On unfamiliar inputs structural fusion has the lowest error (0.0255 against 0.0278 for the matched MLP); with 30\% of the sensors missing, attention fusion is best (0.0143 against 0.0170). H1 is supported in its pre-registered form: structural fusion is never less accurate than the matched or the iterative model. It is not, however, more accurate than a generic feed-forward network of the same size; its advantages are constant depth relative to iterative integration and somewhat better extrapolation.
+
+\begin{table}[t]
+\caption{Fast-path architectures, heat system, 16 sensors, mean of three seeds: parameters, floating-point operations and sequential depth per prediction, and mean absolute error on the nominal test set, with 5\% sensor noise, with 30\% of the sensors missing and on unfamiliar inputs.}\label{tab:fusion}
+\footnotesize
+\input{tab_fusion}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_fusion.pdf}
+\caption{Fast-path architectures against the number of sensors: (a) nominal test error (mean $\pm$ s.d., three seeds); (b) error on unfamiliar inputs; (c) operations against sequential depth (points: 4, 8, 16, 32 sensors).}\label{fig:fusion}
+\end{figure}
+
+\subsection{Decisions under change: heat system}
+Figure~\ref{fig:cost} shows the cost of every policy relative to the hindsight selector, and Table~\ref{tab:abl} the paired differences at $\kappa=1000$. Four findings stand out.
+
+\emph{Confidence alone cannot see the change.} The confidence gate never escalates, and in the changed periods its error equals that of the simulator. At $\kappa=1000$ its cost is 27.4, 62.1 and 35.6 in the abrupt, gradual and volatile scenarios, against 12.1, 21.7 and 18.4 for EI-SFP (all differences significant). In a stationary world the two are indistinguishable (4.03 and 3.95).
+
+\emph{Familiarity is not reliability.} Removing the age discount, so that reliability reduces to familiarity, raises the cost by 8.0, 20.8 and 11.6 in the three drifting scenarios; removing the reliability term altogether raises it by 11.8, 32.0 and 13.9. Table~\ref{tab:quad} shows why. In situations that look familiar but whose physics has changed, EI-SFP escalated in 79\% of the episodes, against 18\% in familiar, unchanged situations; its error there was 0.0054, against 0.0550 for the confidence gate. The observations in the two groups are identically distributed, so the discrimination comes entirely from the memory of verified outcomes and their age.
+
+\emph{Verified experience beats self-reinforcement.} Storing its own answers as if they were verified raises the cost by 4.1, 5.1 and 3.5 (significant), because self-generated records keep familiar situations ``fresh'' and suppress verification (escalation in changed periods 55\% instead of 79\%).
+
+\emph{A tuned drift detector is a strong competitor.} The drift detector with re-learning, with its spot-check rate chosen on the evaluation data, is statistically indistinguishable from EI-SFP at $\kappa=1000$ (differences $-1.1$, $-0.4$, $-0.7$, not significant) and better at $\kappa=300$ (e.g.\ 8.8 against 13.1 in the gradual scenario). EI-SFP is better when errors are expensive: at $\kappa=3000$ it costs 17.0 in the abrupt scenario against 20.0 for the best alternative (always escalate) and 26.7 for the best drift detector. The detector re-learns quickly after an alarm and then acts with a corrected answer; EI-SFP, once its experience is judged stale, keeps escalating until the surprises stop (Fig.~\ref{fig:timeline}), which is safe but expensive when changes, as here, are not constant offsets that the recollected correction can absorb.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cost.pdf}
+\caption{Cost $J$ relative to the hindsight selector against the error price $\kappa$, heat (top) and Burgers (bottom), mean of ten seeds. $^*$Best member of the baseline family at each $\kappa$, chosen on the evaluation data.}\label{fig:cost}
+\end{figure}
+
+\begin{table}[t]
+\caption{Ablations and baselines, heat system, $\kappa=1000$: cost of EI-SFP (first row) and paired differences from it (positive = worse), mean of ten seeds. $^{\ast}$95\% interval excludes zero.}\label{tab:abl}
+\footnotesize
+\input{tab_ablation_heat}
+\end{table}
+
+\begin{table}[t]
+\caption{Behaviour by kind of situation, heat system, drifting scenarios pooled, $\kappa=1000$: share of episodes escalated and mean error. ``Changed'' means that the hidden physics differs from nominal; familiar and changed situations have identically distributed observations.}\label{tab:quad}
+\footnotesize
+\input{tab_quad}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_timeline.pdf}
+\caption{One abrupt heat stream (seed 100, $\kappa=1000$). Top: error (25-episode mean) of the simulator, the confidence gate and EI-SFP; grey lines are change points. Middle: familiarity stays high throughout, while reliability decays with the age of experience. Bottom: estimated change rate and escalations. The conductivity defect that appears at episode 739 is invisible in the inputs; it is found about 200 episodes later, when the aged experience triggers checks, after which the controller escalates until the system returns to nominal.}\label{fig:timeline}
+\end{figure}
+
+\emph{Calibration.} Figure~\ref{fig:calib} compares the predicted and the realized error of acting on the stream of Fig.~\ref{fig:timeline}. The confidence gate underestimates its error (its points lie above the diagonal); EI-SFP overestimates it. The first is overconfidence, the second caution; in a safety-relevant setting the second is the error one would choose.
+
+\emph{Perception.} Re-acquiring the observation when the contextual channel raises an alarm lowered the cost in the stationary scenario (0.38 against feature-only perception, 0.42 against no perception, both significant) but by little under change, where escalations dominate. Sensor faults change the heat outputs by only 0.009--0.018, about the size of the surrogate error, so there is little to gain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_calib.pdf}
+\caption{Predicted against realized error of acting (deciles of the prediction), heat stream of Fig.~\ref{fig:timeline}: the confidence gate is overconfident, EI-SFP is cautious.}\label{fig:calib}
+\end{figure}
+
+\subsection{Held-out replication: Burgers flow}
+With the settings frozen on the heat system, the Burgers results agree in direction with the heat results against confidence-only control and diverge in two respects (Fig.~\ref{fig:cost}, Appendix Table~\ref{tab:ablb}). EI-SFP is far cheaper than the confidence gate under change (at $\kappa=1000$: 23.6 against 73.4 abrupt, 42.2 against 159.1 gradual, 31.5 against 85.4 volatile), and the perception channels matter much more, because a faulty reading of a steep profile changes the answer substantially: in the stationary scenario at $\kappa=1000$ the cost is 8.1 with contextual perception against 14.8 with feature-only perception and 15.3 without perception. But at $\kappa=300$--$1000$ in the gradual and volatile scenarios, always escalating is cheaper than EI-SFP (20.0 against 42.2 and 31.5 at $\kappa=1000$), and in the stationary scenario EI-SFP escalates in 28\% of the episodes at $\kappa=1000$ although nothing changes. Section~\ref{sec:posthoc} traces both failures to the change-rate estimate.
+
+\subsection{Hypotheses}
+Table~\ref{tab:hyp} summarizes the pre-registered decisions. Only H1 is supported under the strict rule that every comparison must hold. H2 (7 of 9 comparisons) and H5 (7 of 9) hold except at the extremes of the error price; the failures are non-significant differences in the expected direction. H3 is not supported: the online change-rate estimate is no better than a fixed rate on the heat system (5 of 12) and is worse on Burgers. H4 is not supported: no policy dominates every baseline at every error price, and a tuned drift detector is as good or better at moderate prices. H6 is not supported: the Burgers replication confirms the advantage over confidence-only control but not over always escalating. H7 holds in 4 of 12 heat comparisons and 10 of 12 Burgers comparisons.
+
+\begin{table}[t]
+\caption{Pre-registered hypotheses and decisions (heat confirmation seeds unless stated; decision rule in Section~\ref{sec:design}).}\label{tab:hyp}
+\footnotesize
+\input{tab_hyp}
+\end{table}
+
+\subsection{Post hoc analyses (exploratory)}\label{sec:posthoc}
+The following analyses were run after the confirmatory results were known and are not part of the pre-registered evidence.
+
+\emph{Attributing surprise.} The frozen controller counts as a surprise any large error of its fast answer, including the large errors of the surrogate on unfamiliar Burgers inputs (mean 0.11 against 0.009 on familiar ones). These are not evidence that the world changed, but they raise the change-rate estimate, age all experience and cause the escalations seen in the stationary Burgers stream. Measuring surprise against the simulator instead, which isolates changes of the system from the surrogate's own limits, removed this effect: escalations in the stationary Burgers stream fell from 28\% to 1\% and the cost at $\kappa=1000$ from 8.05 to 3.58, below every baseline (confidence gate 8.63). It did not change the heat results (stationary 4.03 to 3.91).
+
+\emph{Fixed versus learned rate.} With surprise measured against the simulator and a fixed rate of 1/400, EI-SFP costs 16.3, 21.7 and 17.8 in the abrupt, gradual and volatile Burgers scenarios at $\kappa=1000$, close to or below always escalating (20.0). The surprise-driven rate estimate reacts too slowly to gradual drift and is the weakest component of the architecture.
+
+\emph{Cost of ground truth.} When escalation is cheap ($c_{\mathrm{esc}}=5$), always escalating is near optimal and EI-SFP matches it within 0.05 on both systems under change. When it is expensive ($c_{\mathrm{esc}}=100$), EI-SFP is the cheapest policy on the heat system in every drifting scenario (abrupt 21.4 against 27.4 for the confidence gate and 100 for always escalating; gradual 52.6 against 62.1; volatile 32.2 against 35.6) and on Burgers in the abrupt and volatile scenarios (55.4 and 67.8 against 73.4 and 85.4), but not in the gradual one (112.7 against 100).

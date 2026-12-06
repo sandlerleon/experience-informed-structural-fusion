@@ -8,3 +8,7 @@ manuscript/*.out
 manuscript/*.bbl
 manuscript/*.blg
 manuscript/*.synctex.gz
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.blg

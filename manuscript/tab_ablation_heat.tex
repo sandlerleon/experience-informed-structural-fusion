@@ -1,0 +1,23 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrr}
+\toprule
+Policy & Stationary & Abrupt & Gradual & Volatile \\
+\midrule
+EI-SFP (full) & 4.03 & 12.09 & 21.67 & 18.39 \\
+\midrule
+no age decay (reliability = familiarity) & -0.36$^{\ast}$ & +7.96$^{\ast}$ & +20.76$^{\ast}$ & +11.64$^{\ast}$ \\
+fixed change rate & +0.01 & +0.15 & -0.99 & +0.10 \\
+no recollected correction & -0.08 & +3.74$^{\ast}$ & +11.05$^{\ast}$ & +6.23$^{\ast}$ \\
+no reliability term & -0.35$^{\ast}$ & +11.83$^{\ast}$ & +31.96$^{\ast}$ & +13.88$^{\ast}$ \\
+no verify action & +7.32$^{\ast}$ & +3.25$^{\ast}$ & -1.92 & +0.25 \\
+no escalate action & -0.45$^{\ast}$ & +15.14$^{\ast}$ & +40.38$^{\ast}$ & +17.08$^{\ast}$ \\
+no spot checks & +0.07 & -0.52 & +2.46$^{\ast}$ & +2.23$^{\ast}$ \\
+feature-only perception & +0.38$^{\ast}$ & +0.35 & +0.10$^{\ast}$ & +0.11$^{\ast}$ \\
+no perception (never re-acquires) & +0.42$^{\ast}$ & +0.31$^{\ast}$ & -0.06 & +0.22$^{\ast}$ \\
+self-reinforcing memory & -0.35$^{\ast}$ & +4.05$^{\ast}$ & +5.09$^{\ast}$ & +3.46$^{\ast}$ \\
+passive memory & -0.45$^{\ast}$ & +15.14$^{\ast}$ & +40.37$^{\ast}$ & +17.07$^{\ast}$ \\
+\midrule
+confidence gate & -0.08 & +15.34$^{\ast}$ & +40.40$^{\ast}$ & +17.22$^{\ast}$ \\
+drift detector (best spot rate) & +0.33$^{\ast}$ & -1.11 & -0.36 & -0.72 \\
+periodic (best period) & +0.38$^{\ast}$ & +5.46$^{\ast}$ & +11.93$^{\ast}$ & +12.62$^{\ast}$ \\
+\botrule
+\end{tabular*}

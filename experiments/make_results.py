@@ -49,10 +49,10 @@ def fig_cost(tabs):
                     ll = A.family_best(tab, sc, k, A.BASELINE_FAMILIES[lab[:-1]]) if lab.endswith("*") else lab
                     y.append(A.vec(tab, sc, ll, k).mean())
                 ax.plot(KS, np.array(y) / orc, ls=ls, color=col, lw=1.4 if lab == "ei" else 1.0, label=name)
-            ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(0.9, 30)
+            ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(0.5, 30)
             ax.set_title("%s: %s" % ("Heat" if kind == "heat" else "Burgers", sc))
             if c == 0:
-                ax.set_ylabel("cost / oracle cost")
+                ax.set_ylabel("cost / hindsight cost")
             if r == 1:
                 ax.set_xlabel(r"error price $\kappa$")
             ax.grid(alpha=0.25, which="both")
@@ -101,7 +101,9 @@ def hyp_rows(H, Hb, e1):
     ok6 = hb["H2"]["supported"] and hb["H4"]["supported"] and hb["H5"]["supported"]
     txt6 = "H2 %d/%d, H4 %d/%d, H5 %d/%d" % tuple(v for key in ("H2", "H4", "H5") for v in (sum(r["ok"] for r in hb[key]["rows"]), len(hb[key]["rows"])))
     out.insert(5, ("H6", "Benefits replicate on held-out Burgers flow", txt6, ok6))
-    s = "\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}llll}\n\\toprule\n & Hypothesis & Comparisons that held & Verdict \\\\\n\\midrule\n"
+    RR = r">{\raggedright\arraybackslash}"
+    s = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}" + RR + "p{0.5cm}" + RR + "p{4.7cm}" + RR + "p{3.5cm}" + RR + "p{2.3cm}}\n"
+         "\\toprule\n & Hypothesis & Comparisons that held & Verdict \\\\\n\\midrule\n")
     for k, t, c, ok in out:
         s += "%s & %s & %s & %s \\\\\n" % (k, t, c, "supported" if ok else "\\textbf{not supported}")
     s += "\\botrule\n\\end{tabular*}\n"
@@ -193,21 +195,22 @@ def fig_timeline(kind="heat", sd=100, k=1000):
 
 # ------------------------------------------------------------------ quadrants
 def quad_table(tab, k=1000):
-    """Familiar/unfamiliar x unchanged/changed physics, pooled over drifting scenarios: share acted and error."""
+    """Familiar/unfamiliar x unchanged/changed physics, pooled over drifting scenarios: share escalated and error."""
     out = {}
-    for lab in ("conf", "self", "ei"):
+    for lab in ("conf", "conf_dd_s0.1", "self", "ei"):
         for q in ("FS", "FC", "US", "UC"):
             pa, er, n = [], [], []
             for sc in ("abrupt", "gradual", "volatile"):
                 for sd, s in tab[(sc, lab, k)].items():
                     if "q_" + q in s:
-                        pa.append(s["q_" + q]["p_act"]); er.append(s["q_" + q]["err"]); n.append(s["q_" + q]["n"])
+                        pa.append(s["q_" + q]["p_esc"]); er.append(s["q_" + q]["err"]); n.append(s["q_" + q]["n"])
             out[(lab, q)] = (np.average(pa, weights=n), np.average(er, weights=n))
-    s = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}lcccccccc}\n\\toprule\n & \\multicolumn{2}{c}{familiar, unchanged} & \\multicolumn{2}{c}{familiar, changed} & "
-         "\\multicolumn{2}{c}{unfamiliar, unchanged} & \\multicolumn{2}{c}{unfamiliar, changed} \\\\\n\\cmidrule{2-3}\\cmidrule{4-5}\\cmidrule{6-7}\\cmidrule{8-9}\n"
-         "Policy & acted & error & acted & error & acted & error & acted & error \\\\\n\\midrule\n")
-    names = {"conf": "confidence gate", "self": "self-reinforcing", "ei": "EI-SFP"}
-    for lab in ("conf", "self", "ei"):
+    s = ("\\setlength{\\tabcolsep}{2.5pt}\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}lcccccccc}\n\\toprule\n & \\multicolumn{2}{c}{familiar,} & \\multicolumn{2}{c}{familiar,} & "
+         "\\multicolumn{2}{c}{unfamiliar,} & \\multicolumn{2}{c}{unfamiliar,} \\\\\n & \\multicolumn{2}{c}{unchanged} & \\multicolumn{2}{c}{changed} & \\multicolumn{2}{c}{unchanged} & \\multicolumn{2}{c}{changed} \\\\\n"
+         "\\cmidrule{2-3}\\cmidrule{4-5}\\cmidrule{6-7}\\cmidrule{8-9}\n"
+         "Policy & esc. & error & esc. & error & esc. & error & esc. & error \\\\\n\\midrule\n")
+    names = {"conf": "confidence gate", "conf_dd_s0.1": "drift detector", "self": "self-reinforcing", "ei": "EI-SFP"}
+    for lab in ("conf", "conf_dd_s0.1", "self", "ei"):
         s += names[lab] + " & " + " & ".join("%.2f & %.4f" % out[(lab, q)] for q in ("FS", "FC", "US", "UC")) + " \\\\\n"
     s += "\\botrule\n\\end{tabular*}\n"
     open(os.path.join(MS, "tab_quad.tex"), "w").write(s)

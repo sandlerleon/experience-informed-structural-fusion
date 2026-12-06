@@ -1,0 +1,41 @@
+\section{Input ranges, hidden parameters and settings}\label{app:ranges}
+
+\begin{table}[h]
+\caption{Input ranges. ``Nominal'' ranges generate the training data and familiar situations; ``unfamiliar'' ranges are used only in the streams and the shifted test set. All other inputs have the same range in both.}\label{tab:ranges}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{2.8cm}p{6.2cm}p{2.4cm}}
+\toprule
+Input & Nominal & Unfamiliar \\
+\midrule
+\multicolumn{3}{l}{\emph{Heat}} \\
+Initial field & $b_0\in[0,0.6]$, gradients $\in[-0.4,0.4]$, three bumps of amplitude $[-0.3,0.6]$, width 0.12 & same \\
+Boundary temperatures & $[0,1]$ each & same \\
+Conductivity $\alpha_0$ & $[0.6,1.4]$ & $[1.4,2.2]$ \\
+Source amplitude $A$ & $[5,25]$ & $[25,45]$ \\
+Source width $w$ & $[0.06,0.15]$ & $[0.035,0.06]$ \\
+Source centre & $[0.3,0.7]^2$ & same \\
+Hidden (streams) & $\beta\in[1,6]$, defect $\delta\in[0.5,0.9]$ at $x_d\in[0.3,0.6]$, east offset $\in[-0.4,0.4]$ & \\
+\multicolumn{3}{l}{\emph{Burgers}} \\
+Fourier amplitudes & $[0.3,1.0]$ & $[1.0,1.6]$ \\
+Viscosity $\nu_0$ & $[0.01,0.03]$ & $[0.004,0.01]$ \\
+Offset & $[-0.3,0.3]$ & same \\
+Hidden (streams) & viscosity multiplier $m\in[0.3,3]$ (log-uniform), advection $c\in[-0.5,0.5]$ & \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Change draws.} At a change point the system returns to nominal with probability 0.25. Otherwise, for heat, cooling is active with probability 0.5, the boundary offset with probability 0.5 and the defect with probability 0.4 (at least one is active); for Burgers, the viscosity multiplier and the advection are each active with probability 0.6. In the gradual scenario $\beta(t)=5\sin^2(\pi t/T)$ and offset $0.35\sin(2\pi t/T)$ (heat), $m(t)=\exp(\ln 2.5\,\sin^2(\pi t/T))$ and $c(t)=0.4\sin(2\pi t/T)$ (Burgers).
+
+\paragraph{Surrogates.} Hidden width 64, rank-64 interaction factors, tanh activations; Adam \citep{Kingma2015} with learning rate $3\times10^{-3}$ and cosine decay, batch 128, up to 150 epochs, early stopping on validation loss (patience 30); outputs standardized. The automatic differentiation is a 150-line reverse-mode implementation on NumPy, checked against central finite differences for all architectures (\texttt{tests/test\_autodiff.py}).
+
+\paragraph{Controller settings.} Chosen on development streams: $D_0=0.06$, $\lambda_{\min}=1/5000$, $\epsilon=0.005$, change size learned from surprises only. Fixed in advance: $\lambda_{\max}=1/30$, $\gamma=0.25$, change-size weight 0.3, $w_0=0.5$, memory capacity 800, kernel width the median pairwise distance of validation representations, contextual alarm level $\alpha=0.01$, $c_{\mathrm{exp}}=0.05$, prior fault error 0.02, $c_{\mathrm{esc}}=20$. The surprise tolerance is 1.5 times the 95th percentile of the validation error of the ensemble mean (heat 0.021, Burgers 0.031).
+
+\paragraph{Solver accuracy.} Heat: the probe values of the $31\times31$ solution differ from a $63\times63$ solution by a mean of $2\times10^{-4}$ (nominal) and $1\times10^{-4}$ (unfamiliar). Burgers: the 128-cell solution is the reference by definition for both the simulator and the ground truth, so its discretization error affects neither the decision problem nor the comparisons.
+
+\section{Burgers ablations}\label{app:burgers}
+
+\begin{table}[h]
+\caption{Ablations and baselines, Burgers flow (held-out replication), $\kappa=1000$: cost of EI-SFP (first row) and paired differences from it (positive = worse), mean of ten seeds. $^{\ast}$95\% interval excludes zero.}\label{tab:ablb}
+\footnotesize
+\input{tab_ablation_burgers}
+\end{table}
