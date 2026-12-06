@@ -205,6 +205,8 @@ def run(ctx, policy, kappa, seed=0, **over):
         # ---------------- learning from experience
         if a == 2 and use_mem:
             surprise_mag = float(np.abs(ytrue[t] - (g + dg)).mean())
+            if P.get("sref", 0) == 1:                   # POST HOC (not frozen): attribute surprise to the world only,
+                surprise_mag = float(np.abs(ytrue[t] - (ys_t + ds)).mean())   # i.e. measure it against the simulator
             if policy == "conf_dd":
                 ph_n += 1; ph_mean += (surprise_mag - ph_mean) / ph_n
                 ph_m += surprise_mag - ph_mean - 0.005; ph_M = min(ph_M, ph_m)
