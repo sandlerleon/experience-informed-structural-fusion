@@ -158,6 +158,7 @@ class Controller:
         self.sig = float(P.get("sig_meas") or SIGMA_MEAS)
         self.tol0 = float(P.get("tol0") or TOL0)
         self.run_al, self.last_alarm_check = 0, -10 ** 9
+        self.pending = []           # learn_delay > 0: measurement results waiting until they would be available
         self.rng = np.random.default_rng(seed)
         zv = np.asarray(ctx.zv, float); rv = np.asarray(ctx.rv, float)
         self.mem_int = Store(zv, rv, P["cap_int"], "fifo")                      # deployment: validation residuals vs simulator
@@ -266,6 +267,12 @@ class Controller:
     def step(self, t, kappa, learn=True):
         ctx, P, pol = self.ctx, self.P, self.policy
         self.t, self.kappa = t, kappa
+        if self.pending and learn and not self.frozen:   # delayed measurement results that have become available by now
+            due = [x for x in self.pending if x[0] <= t]
+            self.pending = [x for x in self.pending if x[0] > t]
+            for _, args in due:
+                t0 = args[0]
+                self._learn(*args, skip_int=True, lam_stamp=self.Lam_hist[min(int(t0), len(self.Lam_hist) - 1)])
         z, g, u, ys = ctx.z[t], ctx.ghat[t], ctx.u[t], ctx.st["y_sim_obs"][t]
         z, g, u, ys, extra, explored, pch = self._perceive(t, z, g, u, ys)
         E, d_int, d_phys, s_phys, R, F, es = self.assess(z, u)
@@ -303,17 +310,23 @@ class Controller:
         self.last = {"R": R, "F": F, "E_act": E[0], "err_act": float(np.abs(g + d_int + d_phys - ytrue).mean()),
                      "lam": self.lam, "D": self.D, "a": a}
         if learn and not self.frozen:
-            self._learn(t, a, z, g, ys, ytrue, d_int, d_phys, s_phys, F, pch, explored)
+            dl = int(P.get("learn_delay", 0))
+            if dl > 0 and a == 2:                         # the higher-fidelity model's answer is available now, the measurement later
+                self._learn(t, 1, z, g, ys, ytrue, d_int, d_phys, s_phys, F, pch, explored)
+                self.pending.append((t + dl, (t, a, z, g, ys, ytrue, d_int, d_phys, s_phys, F, pch, explored)))
+            else:
+                self._learn(t, a, z, g, ys, ytrue, d_int, d_phys, s_phys, F, pch, explored)
             self.Lam += self.lam
             self.Lam_hist.append(self.Lam)
         return a + (10 if explored else 0), float(np.abs(pred - ytrue).mean()), float(self.c[a] + extra)
 
-    def _learn(self, t, a, z, g, ys, yobs, d_int, d_phys, s_phys, F, pch, explored):
+    def _learn(self, t, a, z, g, ys, yobs, d_int, d_phys, s_phys, F, pch, explored, skip_int=False, lam_stamp=None):
         P, pol = self.P, self.policy
+        lam0 = self.Lam
         if pol == "ei2" and P["ret"] == "utility" and hasattr(self, "_w"):
             n = self.mem_phys.n(); w = self._w
             self.mem_phys.use[:n] += w / (w.sum() + 1e-12)
-        if a >= 1:                                        # simulator was run: internal record
+        if a >= 1 and not skip_int:                       # simulator was run: internal record
             self.mem_int.add(z, ys - g, float(t), self.Lam)
         if a != 2:
             return
@@ -362,7 +375,10 @@ class Controller:
             if tc is not None:
                 self.mem_phys.clear_experience(keep_after=tc); self.alarmed = True; self.burst = P["burst"]
         nov = 1.0 - F
-        self.mem_phys.add(z, yobs - ys, float(t), self.Lam, nov=nov, val=1.0 if consistent else 0.5)
+        # immediate results are stamped with the current cumulative hazard (after this check's own evidence atom, as in v2);
+        # delayed results with the hazard at their sampling time plus their own atom, so their age counts from sampling
+        lam_rec = self.Lam if lam_stamp is None else lam_stamp + (self.Lam - lam0)
+        self.mem_phys.add(z, yobs - ys, float(t), lam_rec, nov=nov, val=1.0 if consistent else 0.5)
         if pol in ("periodic2", "conf_paid", "monitor"):
             # sliding window of recent records (no ageing model)
             if self.mem_phys.n_exp > P["window"]:

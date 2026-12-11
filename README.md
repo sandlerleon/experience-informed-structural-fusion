@@ -88,7 +88,9 @@ Download the data first (see `data/tep/README.md`), then:
 python experiments/v3_tep_streams.py dev v3_tep_dev          # development (before freeze-3)
 python experiments/v3_tep_streams.py confirm v3_tep_confirm  # confirmatory test runs
 python experiments/v3_tep_causality.py                       # paired histories
-python experiments/make_results_v3.py && python experiments/write_results_v3_tex.py
+python experiments/v3_tep_streams.py confirm v3_tep_confirm_delay10 10   # post hoc: measured results learned after the analyzer delay
+python experiments/v3_tep_causality.py 10
+python experiments/make_results_v3.py && python experiments/make_results_v3.py _delay10 && python experiments/write_results_v3_tex.py
 ```
 
 ## Honest scope

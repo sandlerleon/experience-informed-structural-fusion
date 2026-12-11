@@ -1,9 +1,11 @@
 """Third phase (PREREGISTRATION_v3.md): EI-SFP v2 (unchanged code, unit-rescaled settings) and all baselines on the Tennessee
 Eastman process soft-sensor task (eisf/tep.py).
 
-python experiments/v3_tep_streams.py SET OUT
+python experiments/v3_tep_streams.py SET OUT [DELAY]
   SET = dev     (development: normal validation run + training fault runs 1-21, sensor-fault seeds 0-2)
       | confirm (confirmatory, after freeze-3: test runs d00_te (no process fault) and d01_te-d21_te, seeds 0-9)
+  DELAY = learning delay of measurement results in decisions (default 0 = the pre-registered, idealized immediate
+          availability; 10 = the analyzer delay of the slower target, post hoc correction)
 Writes results/OUT.json."""
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,8 +44,12 @@ def fixed(ctx, k):
     return out
 
 
+DELAY = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+
+
 def job(args):
-    kind, fault, sd, sset = args
+    kind, fault, sd, sset = args[:4]
+    delay = args[4] if len(args) > 4 else 0
     pl = plant()
     ctx = tep.context(pl, kind, fault, 70_000 + 100 * fault + sd)
     out = []
@@ -52,6 +58,8 @@ def job(args):
             out.append({"fault": fault, "seed": sd, "label": name, "kappa": k, "s": s})
         for label, pol, kw in SPECS:
             over = dict(pl.over); over.update(kw)
+            if delay:
+                over["learn_delay"] = delay
             a, e, c = X2.run2(ctx, pol, k, seed=sd, **over)
             out.append({"fault": fault, "seed": sd, "label": label, "kappa": k, "s": tep.summarize(a, e, c, k, ctx.st)})
     return out
@@ -60,13 +68,13 @@ def job(args):
 if __name__ == "__main__":
     sset, outname = sys.argv[1], sys.argv[2]
     plant()                                                    # fit (and cache) the models in the main process
-    jobs = [(kind, f, sd, sset) for sd in SEEDS[sset] for kind, f in STREAMS[sset]]
+    jobs = [(kind, f, sd, sset, DELAY) for sd in SEEDS[sset] for kind, f in STREAMS[sset]]
     t0 = time.time(); runs = []
     with Pool(7) as pool:
         for r in pool.imap_unordered(job, jobs):
             runs.extend(r); print(r[0]["fault"], r[0]["seed"], "%.0fs" % (time.time() - t0), flush=True)
     pl = plant()
     meta = {"set": sset, "kappas": KAPPAS, "over": pl.over, "c_act": pl.c_act, "val_mae": pl.val_mae, "lam_v": pl.lam_v,
-            "targets": "XMEAS38 (lag 10), XMEAS31 (lag 5)", "defaults_v2": X2.DEFAULTS2}
+            "targets": "XMEAS38 (lag 10), XMEAS31 (lag 5)", "learn_delay": DELAY, "defaults_v2": X2.DEFAULTS2}
     json.dump({"meta": meta, "runs": runs}, open(os.path.join(D.ROOT, "results", outname + ".json"), "w"))
     print("done %.0fs" % (time.time() - t0))

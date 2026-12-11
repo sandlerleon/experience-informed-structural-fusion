@@ -1,5 +1,8 @@
 """Third phase results (PREREGISTRATION_v3.md): hypotheses H17-H21, descriptive tables and the figure.
-python experiments/make_results_v3.py -> results/v3_summary.json, manuscript/tab_v3_*.tex, manuscript/fig_v3_tep.{pdf,png}"""
+python experiments/make_results_v3.py            -> results/v3_summary.json, manuscript/tab_v3_*.tex, manuscript/fig_v3_tep.{pdf,png}
+python experiments/make_results_v3.py _delay10   -> results/v3_summary_delay10.json, manuscript/tab_v3_delay.tex
+  (post hoc: the same pre-registered rules applied to the runs with measurement results delayed by 10 decisions)
+Each comparison also reports a paired bootstrap 95% interval of the mean difference over the 21 faults (10,000 resamples)."""
 import sys, os, json, collections
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -9,7 +12,8 @@ from eisf import data as D
 RES = os.path.join(D.ROOT, "results"); MS = os.path.join(D.ROOT, "manuscript")
 KAPPAS = [5, 10, 20]
 FAULTS = list(range(1, 22))
-R = json.load(open(os.path.join(RES, "v3_tep_confirm.json")))["runs"]
+SUF = sys.argv[1] if len(sys.argv) > 1 else ""
+R = json.load(open(os.path.join(RES, "v3_tep_confirm%s.json" % SUF)))["runs"]
 J = collections.defaultdict(list)          # (label, kappa, fault) -> [J over seeds]
 S = collections.defaultdict(list)
 for r in R:
@@ -32,7 +36,9 @@ def compare(a, b, k):
     x, y = fault_means(a, k), fault_means(b, k)
     d = x - y
     p = float(stats.wilcoxon(d, alternative="less").pvalue) if np.any(d != 0) else 1.0
+    bs = d[np.random.default_rng(0).integers(0, len(d), (10_000, len(d)))].mean(1)
     return {"A": a, "B": b, "mean_A": float(x.mean()), "mean_B": float(y.mean()), "diff": float(d.mean()), "p": p,
+            "ci": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], "rel": float(d.mean() / y.mean()),
             "wins": int((d < 0).sum()), "holds": bool(d.mean() < 0 and p < 0.05)}
 
 
@@ -52,7 +58,7 @@ for h in ("H17", "H18", "H19", "H21"):
     out[h]["share"] = "%d/%d" % (sum(out[h][k]["holds"] for k in KAPPAS), len(KAPPAS))
 
 # H20 paired histories
-C = json.load(open(os.path.join(RES, "v3_tep_causality.json")))
+C = json.load(open(os.path.join(RES, "v3_tep_causality%s.json" % SUF)))
 def arr(cond, key="p_esc"):
     return np.array([v[cond][key] for v in C.values()])
 def tci(d):
@@ -83,7 +89,31 @@ out["normal_run"] = {l: {k_: float(np.mean(J[(l, k_, 0)])) for k_ in KAPPAS} for
 out["explore"] = {k_: float(np.mean([s["p_exp"] for f in FAULTS for s in S[("ei2", k_, f)]])) for k_ in KAPPAS}
 out["delay"] = {l: {k_: float(np.nanmean([np.nan if s.get("first_check_delay") is None else s["first_check_delay"] for f in FAULTS for s in S[(l, k_, f)]]))
                     for k_ in KAPPAS} for l in ("ei2", "ei2_nohazard", "monitor_pca_s0.01", "monitor_iforest_s0.01", "periodic2_50")}
-json.dump(out, open(os.path.join(RES, "v3_summary.json"), "w"), indent=1)
+json.dump(out, open(os.path.join(RES, "v3_summary%s.json" % SUF), "w"), indent=1)
+if SUF:                                      # post hoc delayed-feedback analysis: comparison table with the pre-registered runs
+    O0 = json.load(open(os.path.join(RES, "v3_summary.json")))
+    def cell(O, h, k):
+        c = O[h][str(k)] if str(k) in O[h] else O[h][k]
+        return "%.2f vs %.2f%s" % (c["mean_A"], c["mean_B"], "" if c["holds"] else " (n.s.)")
+    rows = []
+    for h, title in (("H17", "H17 vs no ageing"), ("H18", "H18 vs best monitor"), ("H21", "H21 vs best baseline")):
+        for k_ in KAPPAS:
+            rows.append("%s & %d & %s & %s \\\\" % (title if k_ == 5 else "", k_, cell(O0, h, k_), cell(out, h, k_)))
+    for k_ in KAPPAS:
+        a0, a1 = O0["H19"][str(k_)], out["H19"][k_]
+        rows.append("%s & %d & %.1f\\%% vs %.1f\\%%%s & %.1f\\%% vs %.1f\\%%%s \\\\" % ("H19 checks, normal run" if k_ == 5 else "", k_, 100 * a0["esc_ei2"], 100 * a0["esc_noattr"],
+                                                                 "" if a0["holds"] else " (n.s.)", 100 * a1["esc_ei2"], 100 * a1["esc_noattr"], "" if a1["holds"] else " (n.s.)"))
+    h0, h1 = O0["H20"]["esc"], out["H20"]["esc"]
+    rows.append("H20 checks, B vs A & 10 & %.0f\\%% vs %.1f\\%% & %.0f\\%% vs %.1f\\%% \\\\" % (100 * h0["B"], 100 * h0["A"], 100 * h1["B"], 100 * h1["A"]))
+    rows.append("H20 after swap, A vs B & 10 & %.0f\\%% vs %.1f\\%% & %.0f\\%% vs %.1f\\%% \\\\" % (100 * h0["A_swap_full"], 100 * h0["B_swap_full"], 100 * h1["A_swap_full"], 100 * h1["B_swap_full"]))
+    tab = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}p{3.6cm}rp{3.9cm}p{3.9cm}}\n\\toprule\nComparison & $\\kappa$ & immediate results (pre-registered) & results delayed by 10 decisions \\\\\n\\midrule\n"
+           + "\n".join(rows) + "\n\\botrule\n\\end{tabular*}\n")
+    open(os.path.join(MS, "tab_v3_delay.tex"), "w", encoding="utf-8").write(tab)
+    print(json.dumps({h: (out[h]["share"], out[h]["supported"]) for h in ("H17", "H18", "H19", "H21")}), "H20", out["H20"]["supported"])
+    for h in ("H17", "H18", "H21"):
+        print(h, {k_: (round(out[h][k_]["mean_A"], 2), round(out[h][k_]["mean_B"], 2), out[h][k_]["B"], round(out[h][k_]["p"], 4)) for k_ in KAPPAS})
+    print("H19", {k_: (round(out["H19"][k_]["esc_ei2"], 3), round(out["H19"][k_]["esc_noattr"], 3), out["H19"][k_]["holds"]) for k_ in KAPPAS}, "H20", out["H20"]["esc"])
+    sys.exit(0)
 
 # ----- tables
 def f2(x):
@@ -108,8 +138,8 @@ for h, title in (("H17", "H17 ageing vs familiarity only"), ("H18", "H18 vs best
     for k_ in KAPPAS:
         c = out[h][k_]
         rows.append("%s & %d & %s & %s & %s & %d/21 & %s & %s \\\\" % (title if k_ == 5 else "", k_, f2(c["mean_A"]), f2(c["mean_B"]) + (" (%s)" % short(c["B"]) if h != "H17" else ""),
-                                                                    f2(c["diff"]), c["wins"], ("$<$0.001" if c["p"] < 0.001 else "%.3f" % c["p"]), "yes" if c["holds"] else "no"))
-tab = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}p{2.6cm}rrp{3.4cm}rrrr}\n\\toprule\nHypothesis & $\\kappa$ & EI-SFP v2 & comparator & difference & wins & $p$ & holds \\\\\n\\midrule\n"
+                                                                    f2(c["diff"]) + " [%s, %s]" % (f2(c["ci"][0]), f2(c["ci"][1])), c["wins"], ("$<$0.001" if c["p"] < 0.001 else "%.3f" % c["p"]), "yes" if c["holds"] else "no"))
+tab = ("\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}p{2.3cm}rrp{2.9cm}p{2.5cm}rrr}\n\\toprule\nHypothesis & $\\kappa$ & EI-SFP v2 & comparator & difference [95\\% CI] & wins & $p$ & holds \\\\\n\\midrule\n"
        + "\n".join(rows) + "\n\\botrule\n\\end{tabular*}\n")
 open(os.path.join(MS, "tab_v3_hyp.tex"), "w", encoding="utf-8").write(tab)
 lines = []

@@ -17,16 +17,16 @@ Dear Editor,
 
 I submit the manuscript \emph{``Experience-Grounded Artificial Intelligence for Adaptive Engineering Decisions under Hidden Physical Change''} for consideration as a research paper.
 
-\textbf{Contribution in artificial intelligence.} The paper introduces a memory-grounded controller that fuses all inputs in one pass, perceives whether input values and their arrangement are familiar, stores independently verified outcomes in an episodic memory, and weights each remembered outcome by its similarity and by its age at an estimated rate of change. For every decision it chooses by expected cost among acting on a learned surrogate, re-acquiring the measurement, running a physics-based simulator and measuring the physical system. A short proof shows that a change of hidden physics is invisible to any detector that sees only the inputs, which is why experience must age.
+\textbf{Contribution in artificial intelligence.} The paper introduces a memory-grounded controller that fuses all inputs in one pass, perceives whether input values and their arrangement are familiar, stores independently verified outcomes in an episodic memory, and weights each remembered outcome by its similarity and by its age at an estimated rate of change. For every decision it chooses by expected cost among acting on a learned surrogate, re-acquiring the measurement, running a physics-based simulator and measuring the physical system. A short proof shows that a change of hidden physics that leaves the distribution of the inputs unchanged is invisible to any detector that sees only the inputs, which is why experience must age.
 
 \textbf{Application in engineering.} The engineering problem is the allocation of surrogate, simulation and measurement when hidden degradation, boundary drift and sensor faults make the cheap sources wrong without making them look wrong. It is studied in three pre-registered phases: on simulated heat transfer, viscous Burgers flow and reaction--diffusion systems, and on a public industrial benchmark, soft sensing of product quality on the Tennessee Eastman process through 21 process faults. The baselines include industrial process monitoring (principal component analysis with $T^2$ and SPE limits, isolation forest), Bayesian online change-point detection, ADWIN, a local spatio-temporal Gaussian process and confidence-gated selective prediction.
 
 \textbf{Main findings.}
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-\item Discounting experience by its age was decisive on every system, including the industrial benchmark.
+\item Discounting experience by its age reduced the decision loss under the tested hidden changes on every system, including the industrial benchmark.
 \item Separating reliability from familiarity reduced decision cost 1.9- to 3.8-fold relative to confidence-based selective prediction under hidden change.
-\item The predicted error was calibrated.
-\item On the industrial benchmark, the controller had a lower decision loss than process monitoring at every error price.
+\item The predicted error ranked the realized error correctly and was conservative in size.
+\item On the industrial benchmark, the controller's loss was 10 to 27\% below the best process-monitoring policy at every error price. When measured results are learned only after the analyzer delay (a post hoc check), the mean advantage remains but is significant at two of three prices.
 \item Paired-history experiments, on simulated and on industrial data, showed that verified experience changes decisions causally.
 \item Hypotheses that were not supported are reported as such: no method beat the best baseline in every condition.
 \item A post hoc analysis gives a design rule: the surrogate saves computation only while errors are cheap relative to simulator runs.

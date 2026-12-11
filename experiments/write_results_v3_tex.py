@@ -58,6 +58,24 @@ Exchanging the complete learned states exchanged the behaviour exactly: the norm
 
 \paragraph{Against every baseline (H21, not supported).} EI-SFP v2 beat the best baseline at $\kappa=10$ and 20 (%(h21b)s). At $\kappa=5$ the recency-weighted nearest-neighbour memory was not significantly worse (%(h21a)s). On the faults that barely affect the product, never measuring at all was the cheapest policy at $\kappa=5$ and 10 (%(aa5)s and %(aa10)s, against %(we5)s and %(we10)s for EI-SFP v2). There, the 2\%% random spot checks of EI-SFP v2, which keep its experience fresh, are a cost without a benefit.
 
+\paragraph{Delayed measurement results (post hoc).} In the pre-registered runs a measured result entered the experience memory at once, although the analyzers report it 5 to 10 samples later. We therefore repeated all runs and the paired-history experiment with every measured result held back for 10 samples before it could be learned, and applied the same decision rules (Table~\ref{tab:delay3}). This analysis was not pre-registered.
+
+With delayed learning the controller's mean loss stayed below that of familiarity-only control and of the best process monitor at every error price, but fewer differences were significant:
+\begin{itemize}
+\item ageing over familiarity only (H17): %(d17)s; significant only at $\kappa=10$;
+\item against the best monitor (H18): %(d18)s; significant at $\kappa=5$ and 10 only;
+\item against the best baseline (H21): significant only at $\kappa=20$.
+\end{itemize}
+The paired-history effect was unchanged in kind. The fault-history machine measured in %(dB)s of the identical normal probes, against %(dA)s for the normal-history machine, and swapping their experience swapped the behaviour.
+
+Part of the pre-registered advantage therefore came from learning measured results before they would have been available. The direction of the main results survives realistic timing; their strength is smaller.
+
+\begin{table}[t]
+\caption{Third phase with realistic timing (post hoc): mean decision loss of EI-SFP v2 against the comparator, and measurement shares, when measured results enter the experience memory at once (the pre-registered runs) and when they are held back for 10 samples, the analyzer delay. (n.s.): the pre-registered rule is not met at that error price.}\label{tab:delay3}
+\footnotesize
+\input{tab_v3_delay}
+\end{table}
+
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{fig_v3_tep.pdf}
 \caption{Tennessee Eastman process. (a) Decision loss $J$ at $\kappa=10$ for each faulty test run (mean of ten seeds; log scale): EI-SFP v2, the same controller without ageing, and the best process monitor and best baseline at this error price. (b) Paired histories: share of measurements on identical normal probes for a fresh machine, the machines with a normal (A) and a faulty (B) history, after a full exchange of their learned states, and after deletion of their experience (%(npairs)d pairs).}\label{fig:tep}
@@ -65,6 +83,9 @@ Exchanging the complete learned states exchanged the behaviour exactly: the norm
 """
 def cmp_str(H):
     return "; ".join("$\\kappa=%s$: %s against %s, %s" % (k, f2(H[k]["mean_A"]), f2(H[k]["mean_B"]), pf(H[k]["p"])) for k in K)
+OD = json.load(open(os.path.join(D.ROOT, "results", "v3_summary_delay10.json")))
+def dl(h):
+    return "; ".join("$\\kappa=%s$: %s against %s, %s" % (k, f2(OD[h][k]["mean_A"]), f2(OD[h][k]["mean_B"]), pf(OD[h][k]["p"])) for k in K)
 vals = {
     "h17": cmp_str(H17), "h18": cmp_str(H18),
     "s_ei": f2(m("ei2", 10, STRONG)), "s_if": f2(m(O["best_monitor"]["10"], 10, STRONG)), "s_nh": f2(m("ei2_nohazard", 10, STRONG)), "w_ei": f2(m("ei2", 10, WEAK)), "w_nh": f2(m("ei2_nohazard", 10, WEAK)),
@@ -77,6 +98,7 @@ vals = {
     "ci_a": "%.2f--%.2f" % tuple(H20["a"]["ci"]), "pAs": pct(H20["esc"]["A_swap_full"]), "pBs": pct1(H20["esc"]["B_swap_full"]), "pf": pct(H20["esc"]["fresh"]),
     "h21b": "; ".join("$\\kappa=%s$: %s against %s for %s, %s" % (k, f2(H21[k]["mean_A"]), f2(H21[k]["mean_B"]), nm(H21[k]["B"]), pf(H21[k]["p"])) for k in ("10", "20")),
     "h21a": "%s against %s, $p=%.2f$" % (f2(H21["5"]["mean_A"]), f2(H21["5"]["mean_B"]), H21["5"]["p"]),
+    "d17": dl("H17"), "d18": dl("H18"), "dB": pct(OD["H20"]["esc"]["B"]), "dA": pct1(OD["H20"]["esc"]["A"]),
     "aa5": f2(m("always_act", 5, WEAK)), "aa10": f2(m("always_act", 10, WEAK)), "we5": f2(m("ei2", 5, WEAK)), "we10": f2(m("ei2", 10, WEAK)),
 }
 open(os.path.join(D.ROOT, "manuscript", "part_results_v3.tex"), "w", encoding="utf-8").write(txt % vals)

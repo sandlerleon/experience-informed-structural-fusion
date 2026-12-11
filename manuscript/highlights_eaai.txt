@@ -1,5 +1,5 @@
 Reliability of experience discounts familiarity by the age of verified evidence
-Hidden physics changes are provably invisible to input-only anomaly detection
+Changes that leave the inputs' distribution intact evade input-only detectors
 Controller chooses surrogate, re-measurement, higher-fidelity model or measurement
-Tennessee Eastman soft sensing: lower loss than PCA and isolation-forest monitors
+On Tennessee Eastman, mean loss stayed below PCA and isolation-forest monitors
 Swapping two machines' verified experience swaps their decisions on the same data

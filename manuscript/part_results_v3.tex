@@ -30,6 +30,24 @@ Exchanging the complete learned states exchanged the behaviour exactly: the norm
 
 \paragraph{Against every baseline (H21, not supported).} EI-SFP v2 beat the best baseline at $\kappa=10$ and 20 ($\kappa=10$: 11.87 against 13.01 for the local spatio-temporal Gaussian process, $p=0.008$; $\kappa=20$: 18.21 against 20.29 for the local spatio-temporal Gaussian process, $p<0.001$). At $\kappa=5$ the recency-weighted nearest-neighbour memory was not significantly worse (8.08 against 8.70, $p=0.29$). On the faults that barely affect the product, never measuring at all was the cheapest policy at $\kappa=5$ and 10 (4.67 and 9.33, against 5.76 and 9.90 for EI-SFP v2). There, the 2\% random spot checks of EI-SFP v2, which keep its experience fresh, are a cost without a benefit.
 
+\paragraph{Delayed measurement results (post hoc).} In the pre-registered runs a measured result entered the experience memory at once, although the analyzers report it 5 to 10 samples later. We therefore repeated all runs and the paired-history experiment with every measured result held back for 10 samples before it could be learned, and applied the same decision rules (Table~\ref{tab:delay3}). This analysis was not pre-registered.
+
+With delayed learning the controller's mean loss stayed below that of familiarity-only control and of the best process monitor at every error price, but fewer differences were significant:
+\begin{itemize}
+\item ageing over familiarity only (H17): $\kappa=5$: 8.44 against 10.32, $p=0.108$; $\kappa=10$: 13.00 against 14.80, $p=0.044$; $\kappa=20$: 19.67 against 20.99, $p=0.136$; significant only at $\kappa=10$;
+\item against the best monitor (H18): $\kappa=5$: 8.44 against 9.09, $p=0.003$; $\kappa=10$: 13.00 against 14.99, $p=0.012$; $\kappa=20$: 19.67 against 25.39, $p=0.152$; significant at $\kappa=5$ and 10 only;
+\item against the best baseline (H21): significant only at $\kappa=20$.
+\end{itemize}
+The paired-history effect was unchanged in kind. The fault-history machine measured in 60\% of the identical normal probes, against 0.1\% for the normal-history machine, and swapping their experience swapped the behaviour.
+
+Part of the pre-registered advantage therefore came from learning measured results before they would have been available. The direction of the main results survives realistic timing; their strength is smaller.
+
+\begin{table}[t]
+\caption{Third phase with realistic timing (post hoc): mean decision loss of EI-SFP v2 against the comparator, and measurement shares, when measured results enter the experience memory at once (the pre-registered runs) and when they are held back for 10 samples, the analyzer delay. (n.s.): the pre-registered rule is not met at that error price.}\label{tab:delay3}
+\footnotesize
+\input{tab_v3_delay}
+\end{table}
+
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{fig_v3_tep.pdf}
 \caption{Tennessee Eastman process. (a) Decision loss $J$ at $\kappa=10$ for each faulty test run (mean of ten seeds; log scale): EI-SFP v2, the same controller without ageing, and the best process monitor and best baseline at this error price. (b) Paired histories: share of measurements on identical normal probes for a fresh machine, the machines with a normal (A) and a faulty (B) history, after a full exchange of their learned states, and after deletion of their experience (40 pairs).}\label{fig:tep}
