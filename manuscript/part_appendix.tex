@@ -13,7 +13,7 @@ Boundary temperatures & $[0,1]$ each & same \\
 Conductivity $\alpha_0$ & $[0.6,1.4]$ & $[1.4,2.2]$ \\
 Source amplitude $A$ & $[5,25]$ & $[25,45]$ \\
 Source width $w$ & $[0.06,0.15]$ & $[0.035,0.06]$ \\
-Source centre & $[0.3,0.7]^2$ & same \\
+Source center & $[0.3,0.7]^2$ & same \\
 Hidden (streams) & $\beta\in[1,6]$, defect $\delta\in[0.5,0.9]$ at $x_d\in[0.3,0.6]$, east offset $\in[-0.4,0.4]$ & \\
 \multicolumn{3}{l}{\emph{Burgers}} \\
 Fourier amplitudes & $[0.3,1.0]$ & $[1.0,1.6]$ \\
@@ -24,7 +24,7 @@ Hidden (streams) & viscosity multiplier $m\in[0.3,3]$ (log-uniform), advection $
 \end{tabular*}
 \end{table}
 
-\paragraph{Change draws.} At a change point the system returns to nominal with probability 0.25. Otherwise, for heat, cooling is active with probability 0.5, the boundary offset with probability 0.5 and the defect with probability 0.4 (at least one is active); for Burgers, the viscosity multiplier and the advection are each active with probability 0.6. In the gradual scenario $\beta(t)=5\sin^2(\pi t/T)$ and offset $0.35\sin(2\pi t/T)$ (heat), $m(t)=\exp(\ln 2.5\,\sin^2(\pi t/T))$ and $c(t)=0.4\sin(2\pi t/T)$ (Burgers).
+\paragraph{Change draws.} At a change point, the system returns to nominal with probability 0.25. Otherwise, for heat, cooling is active with probability 0.5, the boundary offset with probability 0.5 and the defect with probability 0.4 (at least one is active); for Burgers, the viscosity multiplier and the advection are each active with probability 0.6. In the gradual scenario $\beta(t)=5\sin^2(\pi t/T)$ and offset $0.35\sin(2\pi t/T)$ (heat), $m(t)=\exp(\ln 2.5\,\sin^2(\pi t/T))$ and $c(t)=0.4\sin(2\pi t/T)$ (Burgers).
 
 \paragraph{Surrogates.} Hidden width 64, rank-64 interaction factors, tanh activations; Adam \citep{Kingma2015} with learning rate $3\times10^{-3}$ and cosine decay, batch 128, up to 150 epochs, early stopping on validation loss (patience 30); outputs standardized. The automatic differentiation is a 150-line reverse-mode implementation on NumPy, checked against central finite differences for all architectures (\texttt{tests/test\_autodiff.py}).
 

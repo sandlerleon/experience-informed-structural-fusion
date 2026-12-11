@@ -183,8 +183,8 @@ SHORT = {"conf_paid": "paid-label gate", "knn_recency": "recency kNN", "gp_local
          "always_escalate": "always measure", "always_verify": "always simulate", "always_act": "always act"}
 
 ABL = [("ei2", "EI-SFP v2 (full)"), ("ei2_noattr", "no attribution of surprise"),
-       ("ei2_rate", "surprise-rate ageing (v1)"), ("ei2_fixed", "fixed hazard 1/400"), ("ei2_nojump", "no evidence atom"),
-       ("ei2_nohazard", "no ageing ($R=F$)"), ("ei2_nofloor", "no dispersion floor"),
+       ("ei2_rate", "surprise-rate aging (v1)"), ("ei2_fixed", "fixed hazard 1/400"), ("ei2_nojump", "no evidence atom"),
+       ("ei2_nohazard", "no aging ($R=F$)"), ("ei2_nofloor", "no dispersion floor"),
        ("ei2_noperc", "no perception"), ("ei2_cmb", "+ orient./compos. channels"), ("ei", "EI-SFP v1")]
 
 
@@ -391,7 +391,7 @@ def hyp_table(H, cal, mem, e1):
         a, b = share(rr); return a == b
     rows.append(("H8", "Source attribution of surprise beats surrogate-referenced surprise", fmt_sys(H["H8"]), sup(H["H8"])))
     h9 = H["H9_fixed"] + H["H9_rate"]
-    rows.append(("H9", "Statistical hazard beats fixed and surprise-rate ageing", "fixed: %s; rate: %s" % (fmt_sys(H["H9_fixed"]), fmt_sys(H["H9_rate"])), sup(h9)))
+    rows.append(("H9", "Statistical hazard beats fixed and surprise-rate aging", "fixed: %s; rate: %s" % (fmt_sys(H["H9_fixed"]), fmt_sys(H["H9_rate"])), sup(h9)))
     rows.append(("H10", "EI-SFP v2 beats v1", fmt_sys(H["H10"]), sup(H["H10"])))
     rows.append(("H11", "EI-SFP v2 beats the best of nine baseline families", fmt_sys(H["H11"]), sup(H["H11"])))
     okc = all(cal[k]["ei2"]["ok"] for k, _ in SYS)

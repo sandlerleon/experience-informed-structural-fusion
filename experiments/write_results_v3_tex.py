@@ -20,7 +20,7 @@ f2 = lambda x: "%.2f" % x
 pf = lambda p: "$p<0.001$" if p < 0.001 else "$p=%.3f$" % p
 pct = lambda x: "%.0f\\%%" % (100 * x)
 pct1 = lambda x: "%.1f\\%%" % (100 * x)
-nice = {"knn_recency": "the recency-weighted nearest-neighbour memory", "gp_local": "the local spatio-temporal Gaussian process", "conf_paid": "the paid-label confidence gate"}
+nice = {"knn_recency": "the recency-weighted nearest-neighbor memory", "gp_local": "the local spatio-temporal Gaussian process", "conf_paid": "the paid-label confidence gate"}
 def nm(l):
     if l in nice: return nice[l]
     if l.startswith("monitor_iforest"): return "the isolation-forest monitor (spot rate %s)" % l.split("_s")[1]
@@ -28,7 +28,7 @@ def nm(l):
     return l
 txt = r"""\section{Third phase: results on the Tennessee Eastman process}\label{sec:results3}
 
-Table~\ref{tab:hyp3} gives the pre-registered decisions and Table~\ref{tab:main3} the mean decision loss of every policy. Figure~\ref{fig:tep}(a) shows the loss of each faulty test run.
+Table~\ref{tab:hyp3} gives the pre-registered decisions, and Table~\ref{tab:main3} the mean decision loss of every policy. Figure~\ref{fig:tep}(a) shows the loss of each faulty test run.
 
 \begin{table}[t]
 \caption{Third phase: pre-registered comparisons on the 21 faulty Tennessee Eastman test runs. Each value is the mean decision loss $J$ over faults, with ten seeds per fault. ``Wins'' counts the faults with lower $J$ for EI-SFP v2; $p$ is the one-sided Wilcoxon signed-rank test over faults. Each hypothesis requires all three error prices.}\label{tab:hyp3}
@@ -42,11 +42,11 @@ Table~\ref{tab:hyp3} gives the pre-registered decisions and Table~\ref{tab:main3
 \input{tab_v3_main}
 \end{table}
 
-\paragraph{Ageing experience transfers (H17, supported).} Discounting verified experience by its age lowered the loss at all three error prices: %(h17)s. The gain comes from the eight faults that move the product composition by more than two standard deviations. On those faults the loss at $\kappa=10$ was %(s_ei)s against %(s_nh)s without ageing. On the other thirteen faults the two differed little (%(w_ei)s and %(w_nh)s). Several of the latter faults leave the composition unchanged, and some are invisible to every method.
+\paragraph{Aging experience transfers (H17, supported).} Discounting verified experience by its age lowered the loss at all three error prices: %(h17)s. The gain comes from the eight faults that move the product composition by more than two standard deviations. On those faults, the loss at $\kappa=10$ was %(s_ei)s against %(s_nh)s without aging. On the other thirteen faults, the two differed little (%(w_ei)s and %(w_nh)s). Several of the latter faults leave the composition unchanged, and some are invisible to every method.
 
 \paragraph{Process monitoring with the same actions (H18, supported).} The best member of the monitor family was always an isolation-forest monitor. EI-SFP v2 had the lower loss at every error price (%(h18)s), and was better on %(w18)s of the 21 faults.
 
-Most of the difference came from the faults that change the product. On the eight strong faults the loss at $\kappa=10$ was %(s_ei)s against %(s_if)s for the best monitor. There the controller decided when to buy new evidence from how old its evidence was, whereas the monitor's corrections came only from its alarm bursts and spot checks. A second reason lies in the faults that a monitor detects but that do not matter for the product. Faults 4, 11 and 14 trip the PCA alarm almost continuously, so the PCA monitor measured in %(pca_irr)s of their decisions, although the soft sensor's targets were unaffected. EI-SFP v2 measured in %(ei_irr)s: its decisions are driven by what verified outcomes say about the quantity of interest, not by whether the inputs look unusual. Detectability is not relevance.
+Most of the difference came from the faults that change the product. On the eight strong faults, the loss at $\kappa=10$ was %(s_ei)s against %(s_if)s for the best monitor. There, the controller decided when to buy new evidence from how old its evidence was, whereas the monitor's corrections came only from its alarm bursts and spot checks. A second reason lies in the faults that a monitor detects but that do not matter for the product. Faults 4, 11 and 14 trip the PCA alarm almost continuously, so the PCA monitor measured in %(pca_irr)s of their decisions, although the soft sensor's targets were unaffected. EI-SFP v2 measured in %(ei_irr)s: its decisions are driven by what verified outcomes say about the quantity of interest, not by whether the inputs look unusual. Detectability is not relevance.
 
 The monitors' advantage is speed. After a fault started, the PCA monitor made its first measurement after %(d_pca)s decisions on average, whereas EI-SFP v2 needed %(d_ei5)s, %(d_ei10)s and %(d_ei20)s decisions at $\kappa=5$, 10 and 20.
 
@@ -54,19 +54,19 @@ The monitors' advantage is speed. After a fault started, the PCA monitor made it
 
 \paragraph{Verified experience changes decisions (H20, supported).} In the paired-history experiment (%(npairs)d pairs), the two machines saw identical normal probes. The machine whose history contained a strong process fault measured in %(pB)s of them, the machine with a normal history in %(pA)s (difference %(dab)s, 95\%% interval %(ci_a)s).
 
-Exchanging the complete learned states exchanged the behaviour exactly: the normal-history machine with the other's experience measured in %(pAs)s and the fault-history machine with normal experience in %(pBs)s. Deleting the experience returned both to the fresh machine's %(pf)s (Fig.~\ref{fig:tep}b). This replicates the second-phase result on industrial data.
+Exchanging the complete learned states exchanged the behavior exactly: the normal-history machine with the other's experience measured in %(pAs)s and the fault-history machine with normal experience in %(pBs)s. Deleting the experience returned both to the fresh machine's %(pf)s (Fig.~\ref{fig:tep}b). This replicates the second-phase result on industrial data.
 
-\paragraph{Against every baseline (H21, not supported).} EI-SFP v2 beat the best baseline at $\kappa=10$ and 20 (%(h21b)s). At $\kappa=5$ the recency-weighted nearest-neighbour memory was not significantly worse (%(h21a)s). On the faults that barely affect the product, never measuring at all was the cheapest policy at $\kappa=5$ and 10 (%(aa5)s and %(aa10)s, against %(we5)s and %(we10)s for EI-SFP v2). There, the 2\%% random spot checks of EI-SFP v2, which keep its experience fresh, are a cost without a benefit.
+\paragraph{Against every baseline (H21, not supported).} EI-SFP v2 beat the best baseline at $\kappa=10$ and 20 (%(h21b)s). At $\kappa=5$, the recency-weighted nearest-neighbor memory was not significantly worse (%(h21a)s). On the faults that barely affect the product, never measuring at all was the cheapest policy at $\kappa=5$ and 10 (%(aa5)s and %(aa10)s, against %(we5)s and %(we10)s for EI-SFP v2). There, the 2\%% random spot checks of EI-SFP v2, which keep its experience fresh, are a cost without a benefit.
 
-\paragraph{Delayed measurement results (post hoc).} In the pre-registered runs a measured result entered the experience memory at once, although the analyzers report it 5 to 10 samples later. We therefore repeated all runs and the paired-history experiment with every measured result held back for 10 samples before it could be learned, and applied the same decision rules (Table~\ref{tab:delay3}). This analysis was not pre-registered.
+\paragraph{Delayed measurement results (post hoc).} In the pre-registered runs, a measured result entered the experience memory at once, although the analyzers report it 5 to 10 samples later. We therefore repeated all runs and the paired-history experiment with every measured result held back for 10 samples before it could be learned, and applied the same decision rules (Table~\ref{tab:delay3}). This analysis was not pre-registered.
 
-With delayed learning the controller's mean loss stayed below that of familiarity-only control and of the best process monitor at every error price, but fewer differences were significant:
+With delayed learning, the controller's mean loss stayed below that of familiarity-only control and of the best process monitor at every error price, but fewer differences were significant:
 \begin{itemize}
-\item ageing over familiarity only (H17): %(d17)s; significant only at $\kappa=10$;
+\item aging over familiarity only (H17): %(d17)s; significant only at $\kappa=10$;
 \item against the best monitor (H18): %(d18)s; significant at $\kappa=5$ and 10 only;
 \item against the best baseline (H21): significant only at $\kappa=20$.
 \end{itemize}
-The paired-history effect was unchanged in kind. The fault-history machine measured in %(dB)s of the identical normal probes, against %(dA)s for the normal-history machine, and swapping their experience swapped the behaviour.
+The paired-history effect was unchanged in kind. The fault-history machine measured in %(dB)s of the identical normal probes, against %(dA)s for the normal-history machine, and swapping their experience swapped the behavior.
 
 Part of the pre-registered advantage therefore came from learning measured results before they would have been available. The direction of the main results survives realistic timing; their strength is smaller.
 
@@ -78,7 +78,7 @@ Part of the pre-registered advantage therefore came from learning measured resul
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{fig_v3_tep.pdf}
-\caption{Tennessee Eastman process. (a) Decision loss $J$ at $\kappa=10$ for each faulty test run (mean of ten seeds; log scale): EI-SFP v2, the same controller without ageing, and the best process monitor and best baseline at this error price. (b) Paired histories: share of measurements on identical normal probes for a fresh machine, the machines with a normal (A) and a faulty (B) history, after a full exchange of their learned states, and after deletion of their experience (%(npairs)d pairs).}\label{fig:tep}
+\caption{Tennessee Eastman process. (a) Decision loss $J$ at $\kappa=10$ for each faulty test run (mean of ten seeds; log scale): EI-SFP v2, the same controller without aging, and the best process monitor and best baseline at this error price. (b) Paired histories: share of measurements on identical normal probes for a fresh machine, the machines with a normal (A) and a faulty (B) history, after a full exchange of their learned states, and after deletion of their experience (%(npairs)d pairs).}\label{fig:tep}
 \end{figure}
 """
 def cmp_str(H):

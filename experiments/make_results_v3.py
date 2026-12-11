@@ -96,7 +96,7 @@ if SUF:                                      # post hoc delayed-feedback analysi
         c = O[h][str(k)] if str(k) in O[h] else O[h][k]
         return "%.2f vs %.2f%s" % (c["mean_A"], c["mean_B"], "" if c["holds"] else " (n.s.)")
     rows = []
-    for h, title in (("H17", "H17 vs no ageing"), ("H18", "H18 vs best monitor"), ("H21", "H21 vs best baseline")):
+    for h, title in (("H17", "H17 vs no aging"), ("H18", "H18 vs best monitor"), ("H21", "H21 vs best baseline")):
         for k_ in KAPPAS:
             rows.append("%s & %d & %s & %s \\\\" % (title if k_ == 5 else "", k_, cell(O0, h, k_), cell(out, h, k_)))
     for k_ in KAPPAS:
@@ -118,7 +118,7 @@ if SUF:                                      # post hoc delayed-feedback analysi
 # ----- tables
 def f2(x):
     return "%.2f" % x
-NICE = {"ei2": "EI-SFP v2", "ei2_nohazard": "no ageing", "ei2_noattr": "no attribution", "ei2_fixed": "fixed hazard", "ei2_noperc": "no perception",
+NICE = {"ei2": "EI-SFP v2", "ei2_nohazard": "no aging", "ei2_noattr": "no attribution", "ei2_fixed": "fixed hazard", "ei2_noperc": "no perception",
         "conf_paid": "paid-label gate", "knn_recency": "recency kNN", "gp_local": "local GP", "always_act": "always act", "always_verify": "always verify",
         "always_escalate": "always measure"}
 def nice(l):
@@ -134,7 +134,7 @@ def short(l):
     if l.startswith("monitor_pca"): return "PCA, %s" % l.split("_s")[1]
     return {"knn_recency": "recency kNN", "gp_local": "local GP", "conf_paid": "paid-label gate"}.get(l, nice(l))
 rows = []
-for h, title in (("H17", "H17 ageing vs familiarity only"), ("H18", "H18 vs best process monitor"), ("H21", "H21 vs best baseline")):
+for h, title in (("H17", "H17 aging vs familiarity only"), ("H18", "H18 vs best process monitor"), ("H21", "H21 vs best baseline")):
     for k_ in KAPPAS:
         c = out[h][k_]
         rows.append("%s & %d & %s & %s & %s & %d/21 & %s & %s \\\\" % (title if k_ == 5 else "", k_, f2(c["mean_A"]), f2(c["mean_B"]) + (" (%s)" % short(c["B"]) if h != "H17" else ""),
