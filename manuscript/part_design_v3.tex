@@ -1,0 +1,40 @@
+\section{Third phase: a public industrial benchmark}\label{sec:v3}
+
+The first two phases used simulated physical systems whose hidden changes were designed by us. The third phase applies the second-phase controller, with its frozen settings and unchanged decision logic, to a public industrial data set, the Tennessee Eastman process \citep{Downs1993,Chiang2001}. Its hypotheses, data partition, error prices and comparisons were fixed in a third pre-registration (tag \texttt{freeze-3}) before any controller saw the test runs.
+
+\paragraph{Data.} The Braatz version of the Tennessee Eastman data \citep{Chiang2001} contains:
+\begin{itemize}
+\item a normal-operation run of 500 samples at 3-minute intervals;
+\item for each of 21 process faults (IDV 1--21), a training run of 480 faulty samples;
+\item 22 test runs of 960 samples: one normal, and one per fault with the fault introduced at sample 160.
+\end{itemize}
+The faults include step changes of feed composition and temperatures, random variation, slow drift of reaction kinetics and sticking valves. Some of them, notably faults 3, 9 and 15, are known to be practically undetectable from the process measurements \citep{Chiang2001}.
+
+\paragraph{Engineering task.} The task is an industrial soft sensor. At every sample the operator needs two compositions that are measured only by slow on-line analyzers: component E in the product (XMEAS 38) and component C in the purge (XMEAS 31). The target of decision $t$ is the analyzer result that refers to time $t$, available 30 and 15 minutes later.
+
+These two analyzer variables were chosen on the normal run because they were the ones best predicted by the fast measurements (ridge $R^2$ 0.39 and 0.33). The product G and H compositions were tried first and could not be predicted at all in normal operation; we report this because it bounds what any soft sensor can do on this plant.
+
+The three sources of the earlier phases map onto industrial practice:
+\begin{itemize}
+\item \textbf{the surrogate} (act, cost 0.01) is a fast soft sensor: an ensemble of five structural-fusion networks on the 33 fast variables (XMEAS 1--22 and XMV 1--11);
+\item \textbf{the verifier} (cost 1) is a higher-fidelity nominal model, a dynamic ridge soft sensor on the same variables at lags 0--5. It stands in for the first-principles model, which this data set does not provide;
+\item \textbf{the measurement} (cost 20, always accompanied by a verifier run) is the analyzer or laboratory value.
+\end{itemize}
+Both models are trained on normal operation only, so a process fault is a hidden change for both, exactly as a change of physics is for a simulator with nominal parameters. As in phase 2, 6\% of the decisions carry a sensor fault in one fast variable, and re-acquiring the observation (cost 0.05) returns the clean values.
+
+\paragraph{Settings.} Settings were not tuned on this data set. The v2 settings frozen at \texttt{freeze-2} are used unchanged, except the three that carry units: the expected change size, the expected effect of a sensor fault and the noise-only tolerance. These were rescaled by the ratio of measurement noise between this data set and the earlier benchmarks.
+
+In normal operation the soft-sensor error is about 0.65 standard deviations, so a measurement (cost 21) breaks even at an error price of about 32. The error prices $\kappa = 5$, 10 and 20 were therefore pre-registered, so that measuring is never trivially optimal in normal operation.
+
+Development used only the normal run and the training fault runs. It found one plumbing problem: perception p-values calibrated on 95 validation samples could not fall below the frozen threshold of 0.01. The calibration reference was therefore enlarged to the whole normal run before freezing.
+
+\paragraph{Baselines and hypotheses.} All baselines of phase 2 are retained. They are joined by the industrial standard for process monitoring: principal component analysis with Hotelling's $T^2$ and squared prediction error (SPE) limits \citep{Chiang2001}, and an isolation forest \citep{Liu2008}. Their debounced alarms trigger bursts of measurements, and recent measurements correct the soft sensor's bias, which is the usual practice for soft sensors updated with laboratory results \citep{Kadlec2009}.
+
+The unit of analysis is the process fault. The loss $J$ is averaged over ten seeds per fault, and ``A beats B'' requires a negative mean paired difference over the 21 faulty test runs with a one-sided Wilcoxon signed-rank $p<0.05$. Each hypothesis must hold at all three error prices. The hypotheses were:
+\begin{itemize}
+\item \textbf{H17:} ageing experience beats familiarity-only reliability;
+\item \textbf{H18:} the controller beats the best process-monitor policy;
+\item \textbf{H19:} source attribution reduces unnecessary measurements in the normal test run, without raising $J$ on the faulty runs by more than 5\%;
+\item \textbf{H20:} the paired-history result of phase 2 transfers. Two machines live through the normal run and through one of eight strongly faulty runs, and are then shown the same normal probes;
+\item \textbf{H21:} the controller beats the best member of every baseline family.
+\end{itemize}

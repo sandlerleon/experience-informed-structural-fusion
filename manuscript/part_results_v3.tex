@@ -1,0 +1,36 @@
+\section{Third phase: results on the Tennessee Eastman process}\label{sec:results3}
+
+Table~\ref{tab:hyp3} gives the pre-registered decisions and Table~\ref{tab:main3} the mean decision loss of every policy. Figure~\ref{fig:tep}(a) shows the loss of each faulty test run.
+
+\begin{table}[t]
+\caption{Third phase: pre-registered comparisons on the 21 faulty Tennessee Eastman test runs. Each value is the mean decision loss $J$ over faults, with ten seeds per fault. ``Wins'' counts the faults with lower $J$ for EI-SFP v2; $p$ is the one-sided Wilcoxon signed-rank test over faults. Each hypothesis requires all three error prices.}\label{tab:hyp3}
+\footnotesize
+\input{tab_v3_hyp}
+\end{table}
+
+\begin{table}[t]
+\caption{Third phase: mean decision loss $J$ over the 21 faulty test runs for each policy and error price, and $J$ on the normal test run at $\kappa=10$. The monitor and periodic rows are the best members of their families.}\label{tab:main3}
+\footnotesize
+\input{tab_v3_main}
+\end{table}
+
+\paragraph{Ageing experience transfers (H17, supported).} Discounting verified experience by its age lowered the loss at all three error prices: $\kappa=5$: 8.08 against 10.27, $p=0.041$; $\kappa=10$: 11.87 against 14.70, $p=0.018$; $\kappa=20$: 18.21 against 20.66, $p=0.018$. The gain comes from the eight faults that move the product composition by more than two standard deviations. On those faults the loss at $\kappa=10$ was 15.07 against 20.81 without ageing. On the other thirteen faults the two differed little (9.90 and 10.94). Several of the latter faults leave the composition unchanged, and some are invisible to every method.
+
+\paragraph{Process monitoring with the same actions (H18, supported).} The best member of the monitor family was always an isolation-forest monitor. EI-SFP v2 had the lower loss at every error price ($\kappa=5$: 8.08 against 8.97, $p<0.001$; $\kappa=10$: 11.87 against 14.71, $p<0.001$; $\kappa=20$: 18.21 against 24.76, $p=0.011$), and was better on 19, 20 and 13 of the 21 faults.
+
+Most of the difference came from the faults that change the product. On the eight strong faults the loss at $\kappa=10$ was 15.07 against 21.28 for the best monitor. There the controller decided when to buy new evidence from how old its evidence was, whereas the monitor's corrections came only from its alarm bursts and spot checks. A second reason lies in the faults that a monitor detects but that do not matter for the product. Faults 4, 11 and 14 trip the PCA alarm almost continuously, so the PCA monitor measured in 18\% of their decisions, although the soft sensor's targets were unaffected. EI-SFP v2 measured in 3\%: its decisions are driven by what verified outcomes say about the quantity of interest, not by whether the inputs look unusual. Detectability is not relevance.
+
+The monitors' advantage is speed. After a fault started, the PCA monitor made its first measurement after 28 decisions on average, whereas EI-SFP v2 needed 71, 31 and 2 decisions at $\kappa=5$, 10 and 20.
+
+\paragraph{Source attribution (H19, not supported).} On the normal test run, EI-SFP v2 and the variant without attribution measured almost equally rarely at $\kappa=5$ and 10 (2.0\% against 2.0\%, and 2.4\% against 2.2\%). Attribution therefore could not reduce unnecessary measurements there. At $\kappa=20$ it halved them (21\% against 41\%), and the loss on the faulty runs stayed within 5\% at every price (ratios 0.98, 0.95, 0.98). The hypothesis required all three prices and was not supported.
+
+\paragraph{Verified experience changes decisions (H20, supported).} In the paired-history experiment (40 pairs), the two machines saw identical normal probes. The machine whose history contained a strong process fault measured in 76\% of them, the machine with a normal history in 1.4\% (difference 0.74, 95\% interval 0.63--0.86).
+
+Exchanging the complete learned states exchanged the behaviour exactly: the normal-history machine with the other's experience measured in 76\% and the fault-history machine with normal experience in 1.4\%. Deleting the experience returned both to the fresh machine's 0\% (Fig.~\ref{fig:tep}b). This replicates the second-phase result on industrial data.
+
+\paragraph{Against every baseline (H21, not supported).} EI-SFP v2 beat the best baseline at $\kappa=10$ and 20 ($\kappa=10$: 11.87 against 13.01 for the local spatio-temporal Gaussian process, $p=0.008$; $\kappa=20$: 18.21 against 20.29 for the local spatio-temporal Gaussian process, $p<0.001$). At $\kappa=5$ the recency-weighted nearest-neighbour memory was not significantly worse (8.08 against 8.70, $p=0.29$). On the faults that barely affect the product, never measuring at all was the cheapest policy at $\kappa=5$ and 10 (4.67 and 9.33, against 5.76 and 9.90 for EI-SFP v2). There, the 2\% random spot checks of EI-SFP v2, which keep its experience fresh, are a cost without a benefit.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_v3_tep.pdf}
+\caption{Tennessee Eastman process. (a) Decision loss $J$ at $\kappa=10$ for each faulty test run (mean of ten seeds; log scale): EI-SFP v2, the same controller without ageing, and the best process monitor and best baseline at this error price. (b) Paired histories: share of measurements on identical normal probes for a fresh machine, the machines with a normal (A) and a faulty (B) history, after a full exchange of their learned states, and after deletion of their experience (40 pairs).}\label{fig:tep}
+\end{figure}

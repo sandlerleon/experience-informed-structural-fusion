@@ -1,0 +1,20 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{5.6cm}rrrr}
+\toprule
+Policy & $\kappa=5$ & $\kappa=10$ & $\kappa=20$ & normal run ($\kappa=10$) \\
+\midrule
+EI-SFP v2 & 8.08 & 11.87 & 18.21 & 8.76 \\
+no ageing & 10.27 & 14.70 & 20.66 & 8.43 \\
+no attribution & 8.23 & 12.56 & 18.56 & 8.46 \\
+fixed hazard & 8.14 & 12.08 & 18.44 & 8.76 \\
+no perception & 8.58 & 12.60 & 18.89 & 8.74 \\
+paid-label gate & 9.10 & 14.73 & 21.97 & 8.66 \\
+recency kNN & 8.70 & 13.87 & 20.88 & 8.42 \\
+local GP & 8.70 & 13.01 & 20.29 & 10.20 \\
+always act & 17.05 & 34.09 & 68.16 & 7.83 \\
+always verify & 15.48 & 29.95 & 58.91 & 8.19 \\
+always measure & 21.00 & 21.00 & 21.00 & 21.00 \\
+isolation-forest monitor (spot 0.01) & 8.97 & 14.78 & 26.36 & 8.83 \\
+isolation-forest monitor (spot 0.03) & 9.10 & 14.71 & 25.91 & 8.85 \\
+isolation-forest monitor (spot 0.1) & 9.73 & 14.75 & 24.76 & 9.57 \\
+\botrule
+\end{tabular*}

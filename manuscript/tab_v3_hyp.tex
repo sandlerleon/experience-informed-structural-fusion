@@ -1,0 +1,15 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{2.6cm}rrp{3.4cm}rrrr}
+\toprule
+Hypothesis & $\kappa$ & EI-SFP v2 & comparator & difference & wins & $p$ & holds \\
+\midrule
+H17 ageing vs familiarity only & 5 & 8.08 & 10.27 & -2.19 & 11/21 & 0.041 & yes \\
+ & 10 & 11.87 & 14.70 & -2.83 & 11/21 & 0.018 & yes \\
+ & 20 & 18.21 & 20.66 & -2.44 & 11/21 & 0.018 & yes \\
+H18 vs best process monitor & 5 & 8.08 & 8.97 (isol.\ forest, 0.01) & -0.89 & 19/21 & $<$0.001 & yes \\
+ & 10 & 11.87 & 14.71 (isol.\ forest, 0.03) & -2.84 & 20/21 & $<$0.001 & yes \\
+ & 20 & 18.21 & 24.76 (isol.\ forest, 0.1) & -6.55 & 13/21 & 0.011 & yes \\
+H21 vs best baseline & 5 & 8.08 & 8.70 (recency kNN) & -0.62 & 8/21 & 0.293 & no \\
+ & 10 & 11.87 & 13.01 (local GP) & -1.15 & 17/21 & 0.008 & yes \\
+ & 20 & 18.21 & 20.29 (local GP) & -2.08 & 19/21 & $<$0.001 & yes \\
+\botrule
+\end{tabular*}

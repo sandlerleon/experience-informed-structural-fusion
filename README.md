@@ -21,12 +21,13 @@ The decision rests on four sources of information:
 
 All data are simulated: a 2-D heat-transfer system, 1-D viscous Burgers flow and (second phase) a 1-D reaction-diffusion system, each with hidden changes of the physics, unfamiliar inputs and sensor faults.
 
-## Two pre-registered phases
+## Three pre-registered phases
 
 | Phase | Freeze | Controller | Data | Results |
 |---|---|---|---|---|
 | 1 | tag `freeze-1`, `PREREGISTRATION.md` | EI-SFP v1 (`eisf/experience.py`) | heat + Burgers, seeds 100-109 | `results/confirm_*.json`, `results/hypotheses.json` |
 | 2 | tag `freeze-2`, `PREREGISTRATION_v2.md` | EI-SFP v2 (`eisf/experience2.py`): source-attributed surprise (surrogate / simulator / sensors), split internal and physics memories, hazard-integrated reliability with evidence atoms, dispersion floor, retention strategies | heat + Burgers + reaction-diffusion, seeds 200-209, new hidden mechanisms, direct data assimilation of sensor faults; nine baseline families | `results/v2_*.json`, `results/hypotheses_v2.json` |
+| 3 | tag `freeze-3`, `PREREGISTRATION_v3.md` | EI-SFP v2, unchanged logic (noise scale per data set) | public industrial benchmark: Tennessee Eastman process soft sensor (Braatz data, 21 process faults; data not redistributed, see `data/tep/README.md`); PCA T2/SPE and isolation-forest monitors added | `results/v3_tep_*.json`, `results/v3_summary.json` |
 
 Second-phase decisions: H12 (calibration), H14 (paired-history causality) and H16 (fusion non-inferiority) supported; H8, H9, H10, H11, H13 and H15 not supported. The age discount is the decisive component on all three systems. A post hoc analysis shows that at error prices of 300 and above the v2 controller never acts on the surrogate (it allocates simulation and measurement), so the surrogate saves compute only at lower error prices.
 
@@ -46,7 +47,9 @@ Second-phase decisions: H12 (calibration), H14 (paired-history causality) and H1
 | `eisf/experience2.py` | EI-SFP v2 controller, v2 baselines (paid-label gate, recency kNN, local GP, BOCPD, ADWIN, periodic) |
 | `PREREGISTRATION.md` | hypotheses, decision rule and frozen settings (tag `freeze-1`) |
 | `PREREGISTRATION_v2.md` | second-phase hypotheses H8-H16 (tag `freeze-2`) |
-| `manuscript/` | LaTeX source (Springer Nature template) and figure scripts |
+| `eisf/tep.py` | third phase: Tennessee Eastman soft-sensor task, models, perception, process monitors |
+| `PREREGISTRATION_v3.md` | third-phase hypotheses H17-H21 (tag `freeze-3`) |
+| `manuscript/` | LaTeX sources: `main.tex` (Springer, phases 1-2) and `main_eaai.tex` (Elsevier, Engineering Applications of Artificial Intelligence, phases 1-3) |
 
 ## Reproduce
 
@@ -77,6 +80,15 @@ python experiments/v2_e1_noninf.py
 python experiments/v2_dsim_v1.py heat; python experiments/v2_dsim_v1.py burgers
 python experiments/v2_scaling.py                                 # timings: run alone
 python experiments/make_results_v2.py
+```
+
+### Third phase
+Download the data first (see `data/tep/README.md`), then:
+```
+python experiments/v3_tep_streams.py dev v3_tep_dev          # development (before freeze-3)
+python experiments/v3_tep_streams.py confirm v3_tep_confirm  # confirmatory test runs
+python experiments/v3_tep_causality.py                       # paired histories
+python experiments/make_results_v3.py && python experiments/write_results_v3_tex.py
 ```
 
 ## Honest scope
