@@ -37,7 +37,10 @@ DEFAULTS2 = dict(lam_min=1 / 5000, lam_max=1 / 30, D0=0.06, w0=0.5, eps=0.02, ca
                  gamma=0.25, window=50, spot=0.03, period=50, burst=10, knn=10, tau_rec=400.0, gp_n=50, gp_lt=400.0,
                  bocpd_h=1 / 200, adwin_delta=0.05, q_jump=0.8, gp_sf=None)
 
-V2_POLICIES = ("ei2", "conf_paid", "knn_recency", "gp_local", "bocpd", "adwin", "periodic2")
+V2_POLICIES = ("ei2", "conf_paid", "knn_recency", "gp_local", "bocpd", "adwin", "periodic2", "monitor")
+# v3 (industrial phase): measurement noise and noise-only tolerance may be set per context (sig_meas, tol0 in **over);
+# the defaults reproduce v2 exactly.  'monitor' = an industrial process monitor (PCA T2/SPE, isolation forest) whose
+# debounced alarms trigger bursts of checks, with a sliding window of recent verified residuals (no ageing model).
 
 
 class Store:
@@ -152,6 +155,9 @@ class Controller:
     def __init__(self, ctx, policy="ei2", seed=0, **over):
         P = dict(DEFAULTS2); P.update(over)
         self.P, self.policy, self.ctx = P, policy, ctx
+        self.sig = float(P.get("sig_meas") or SIGMA_MEAS)
+        self.tol0 = float(P.get("tol0") or TOL0)
+        self.run_al, self.last_alarm_check = 0, -10 ** 9
         self.rng = np.random.default_rng(seed)
         zv = np.asarray(ctx.zv, float); rv = np.asarray(ctx.rv, float)
         self.mem_int = Store(zv, rv, P["cap_int"], "fifo")                      # deployment: validation residuals vs simulator
@@ -162,7 +168,7 @@ class Controller:
         self.ew = 0.0                                                            # EWMA of surprises (hazard='rate')
         self.D = P["D0"]; self.nf, self.nx, self.Df = 1.0, 2.0, P["Df0"]
         self.t = 0; self.burst = 0
-        self.bocpd = BOCPD(P["bocpd_h"]) if policy == "bocpd" else None
+        self.bocpd = BOCPD(P["bocpd_h"], mu0=np.log(self.sig)) if policy == "bocpd" else None
         self.alarmed = False; self.bocpd_t = []
         self.adwin = ADWIN(P["adwin_delta"]) if policy == "adwin" else None
         self.frozen = False
@@ -231,13 +237,13 @@ class Controller:
                 w = kp * surv
             else:                                         # change detectors / gates: no ageing (their memory is reset)
                 w = kp.copy()
-                if pol in ("conf_paid", "periodic2") or self.alarmed:
+                if pol in ("conf_paid", "periodic2", "monitor") or self.alarmed:
                     w[:st.n0] = 0.0                       # windowed / post-alarm: deployment records are part of the past
-            d_phys, s_phys = self._shrink(w, Rp, SIGMA_MEAS ** 2)
+            d_phys, s_phys = self._shrink(w, Rp, self.sig ** 2)
             R = float(w.max()) if pol == "ei2" else 1.0
             self._w = w
             delta = (1 - R) * self.D + s_phys if pol == "ei2" and not P.get("noreli", 0) else s_phys
-        E = np.array([e_int + delta, delta, SIGMA_MEAS])
+        E = np.array([e_int + delta, delta, self.sig])
         return E, d_int, d_phys, s_phys, R, float(kp.max()), es
 
     def _gp(self, z, kp):
@@ -246,7 +252,7 @@ class Controller:
         n = st.n(); m = min(P["gp_n"], n)
         idx = np.argpartition(-kp, m - 1)[:m]
         Z, T, Y = st.Z[idx], st.tau[idx], st.R[idx]
-        sf2, sn2 = (P["gp_sf"] or P["D0"]) ** 2, SIGMA_MEAS ** 2
+        sf2, sn2 = (P["gp_sf"] or P["D0"]) ** 2, self.sig ** 2
         Kz = np.exp(-((Z[:, None] - Z[None]) ** 2).sum(-1) / self.s2)
         K = sf2 * Kz * np.exp(-np.abs(T[:, None] - T[None]) / P["gp_lt"]) + sn2 * np.eye(m)
         ks = sf2 * kp[idx] * np.exp(-np.abs(self.t - T) / P["gp_lt"])
@@ -266,7 +272,7 @@ class Controller:
         J = kappa * E + self.c
         # conf_paid: confidence gate (ensemble spread + dispersion of the most recent paid labels, no reliability term)
         # that may buy ground truth, with the same spot-check rate as ei2
-        if pol in ("bocpd", "adwin", "periodic2"):     # gate between act and verify; checks come from the detector
+        if pol in ("bocpd", "adwin", "periodic2", "monitor"):     # gate between act and verify; checks come from the detector
             J[2] = np.inf
         a = int(np.argmin(J))
         if pol == "ei2" or pol in ("knn_recency", "gp_local", "conf_paid"):
@@ -279,6 +285,14 @@ class Controller:
                 a = 2
         elif pol == "periodic2" and t % int(P["period"]) == 0:
             a = 2
+        elif pol == "monitor":                          # debounced process-monitor alarm -> burst of checks
+            self.run_al = self.run_al + 1 if ctx.alarm[P.get("alarm_key", "pca")][t] else 0
+            if self.burst > 0:
+                a = 2; self.burst -= 1
+            elif self.run_al >= P.get("debounce", 3) and t - self.last_alarm_check >= P.get("hold", 50):
+                a = 2; self.burst = P["burst"] - 1; self.last_alarm_check = t; self.alarmed = True
+            elif self.rng.random() < P["spot"]:
+                a = 2
         ytrue = ctx.st["y_true"][t]
         if a == 0:
             pred = g + d_int + d_phys
@@ -306,7 +320,7 @@ class Controller:
         consistent = (pch >= P["alpha"]) or explored
         if P["attr"]:
             e_phys = float(np.abs(yobs - (ys + d_phys)).mean())
-            surprise = (e_phys > TOL0 + P["tol_k"] * s_phys) and consistent
+            surprise = (e_phys > self.tol0 + P["tol_k"] * s_phys) and consistent
         else:                                             # v1-style: surprise against the surrogate answer
             e_phys = float(np.abs(yobs - (g + d_int + d_phys)).mean())
             surprise = e_phys > self.ctx.tol
@@ -349,7 +363,7 @@ class Controller:
                 self.mem_phys.clear_experience(keep_after=tc); self.alarmed = True; self.burst = P["burst"]
         nov = 1.0 - F
         self.mem_phys.add(z, yobs - ys, float(t), self.Lam, nov=nov, val=1.0 if consistent else 0.5)
-        if pol in ("periodic2", "conf_paid"):
+        if pol in ("periodic2", "conf_paid", "monitor"):
             # sliding window of recent records (no ageing model)
             if self.mem_phys.n_exp > P["window"]:
                 self.mem_phys.clear_experience(keep_after=float(np.sort(self.mem_phys.tau[self.mem_phys.n0:self.mem_phys.n()])[-P["window"]]))

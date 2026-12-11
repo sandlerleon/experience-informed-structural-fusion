@@ -12,6 +12,7 @@ class _Ctx:
         self.st = {"y_sim": y_sim, "y_sim_obs": y_sim, "y_true": y_true + r.normal(0, 0.003, (T, 8))}
         self.clean = (self.ghat, self.u, self.z); self.fault = np.zeros(T, int)
         self.pch = {"C": np.ones(T), "F": np.ones(T), "CMB": np.ones(T)}
+        self.alarm = {"pca": np.r_[np.zeros(150, bool), np.ones(T - 150, bool)]}
         self.zv = r.normal(size=(50, 4)); self.rv = r.normal(0, 0.005, (50, 8))
         self.e_sur_coef = (0.005, 0.0); self.tol = 0.02; self.c_act = 1e-3; self.sigma = 2.0
 
