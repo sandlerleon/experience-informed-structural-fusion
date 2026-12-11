@@ -51,14 +51,17 @@ def main():
     # --- front matter
     fm = body[body.index("\\begin{frontmatter}"):body.index("\\end{frontmatter}") + len("\\end{frontmatter}")]
     title = re.search(r"\\title\{(.+?)\}\n", fm).group(1)
-    author = re.search(r"\\author\{(.+?)\}", fm).group(1)
-    email = re.search(r"\\ead\{(.+?)\}", fm).group(1)
-    addr = re.search(r"\\address\{(.+?)\}", fm).group(1)
+    anon = "\\author{" not in fm                      # anonymous version (make_anonymous.py): no author block
+    author = "" if anon else re.search(r"\\author\{(.+?)\}", fm).group(1)
+    email = "" if anon else re.search(r"\\ead\{(.+?)\}", fm).group(1)
+    addr = "" if anon else re.search(r"\\address\{(.+?)\}", fm).group(1)
     abstract = re.search(r"\\begin\{abstract\}(.+?)\\end\{abstract\}", fm, re.S).group(1).strip()
     kw = re.search(r"\\begin\{keyword\}(.+?)\\end\{keyword\}", fm, re.S).group(1).strip().replace("\\sep", ";")
     kw = re.sub(r"\s*;\s*", "; ", kw)
     front = ("%s\n\nCorresponding author: %s\n\n\\section*{Abstract}\n%s\n\n\\noindent\\textbf{Keywords:} %s\n"
              % (addr, email, abstract, kw))
+    if anon:
+        front = front[front.index("\\section*{Abstract}"):]
     body = body.replace(fm, front)
 
     # --- equations: number every displayed equation in order (as LaTeX does) and check against the .aux numbers
@@ -140,8 +143,8 @@ def main():
     body = body.replace("\\linenumbers", "")
     body = re.sub(r"\\bibliographystyle\{[^}]+\}\s*\\bibliography\{[^}]+\}", "", body)
 
-    doc = ("\\documentclass{article}\n\\usepackage{amsmath,amssymb}\n%s\n\\title{%s}\n\\author{%s}\n\\date{}\n\\begin{document}\n\\maketitle\n%s\n\\end{document}\n"
-           % (newcmds, title, author, body))
+    doc = ("\\documentclass{article}\n\\usepackage{amsmath,amssymb}\n%s\n\\title{%s}\n%s\n\\date{}\n\\begin{document}\n\\maketitle\n%s\n\\end{document}\n"
+           % (newcmds, title, "" if anon else "\\author{%s}" % author, body))
     tmp = os.path.join(HERE, "_word_flat.tex")
     open(tmp, "w", encoding="utf-8").write(doc)
     out = os.path.join(HERE, "EISF_EAAI_Manuscript.docx")

@@ -16,3 +16,4 @@ manuscript/*.blg
 # Tennessee Eastman data (third phase): downloaded, not redistributed
 data/tep/*.dat
 results/tep_cache/
+manuscript/_anon/
